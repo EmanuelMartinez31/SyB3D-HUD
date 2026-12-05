@@ -1,0 +1,17 @@
+ULTIMA CINEMATICA
+cuando: 2026-12-05T02:41:58.257Z
+mapa: - (-)
+abismo: si
+modo en el panel: 2v2
+campeones: 4
+torres en el GameInfo: 0
+bases: no se pudieron leer
+spawn del campeon: azul no, rojo no
+secuencia usada: calle
+duracion: 18 s
+arranca en el segundo: 3.2391278743743896
+motivo / avisos: el panel esta en 2v2 pero no pude armar la calle de Abismo
+
+relevo = recorrido nuevo en dos tramos (solo 1 contra 1)
+calle  = calle de una tirada (Abismo, r89)
+normal = secuencia de siempre (la de la Grieta)

@@ -1,0 +1,56 @@
+# --- Lo que se genera solo: no se sube --------------------------------
+node_modules/
+npm-debug.log*
+
+# Compilado del sensor (.NET). Se regenera con "dotnet run -c Release"
+SyBSensor/bin/
+SyBSensor/obj/
+
+# Compilado del lanzador (.NET). Se regenera con compilar-lanzador.bat
+Lanzador/bin/
+Lanzador/obj/
+Lanzador/dist/
+
+# Modelos 3D: pesan y no hacen falta en el repo
+models/
+draft/models/
+*.glb
+
+# Recortes y videos de la repeticion
+ingame/cine/recortes/
+*mkv
+*.mp4
+
+# --- Basura de ejecucion ---------------------------------------------
+compilar-salida.txt
+srv-stdout.txt
+srv-stderr.txt
+
+# --- Copias de seguridad de los parches viejos ------------------------
+*.bak
+
+# --- Atajos de Windows -----------------------------------------------
+# (el acceso directo "iniciar - Acceso directo.lnk" SE SUBE: se usa a diario)
+
+# --- Datos de partidas: se crean solos al arrancar --------------------
+postgame/data/history/
+ingame/data/gold-series/
+
+# --- Archivos grandes que se hacen en este PC y NO van al repositorio ---
+# (si se cuelan, git rechaza el push por pasar de 100 MB)
+*.zip
+_paquete/
+_pack-modelos/
+_backup-actualizacion/
+_actualizacion/
+
+.git-respaldo/
+/riot.txt
+/draft/data/draft-state.json
+/draft/data/presets.json
+/ingame/data/diag.json
+/ingame/data/eventos-crudos.json
+/ingame/data/gold-series.json
+/ingame/data/latest-gameinfo.json
+/ingame/data/live/
+/postgame/data/latest-postgame.json

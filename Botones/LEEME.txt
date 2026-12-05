@@ -1,0 +1,51 @@
+BOTONES DE SYB3D
+================
+
+Doble clic y ya esta. No abre pestana, ni consola, ni ventana.
+
+QUÉ HAY AQUÍ
+------------
+Nueve archivos .vbs, uno por boton. Cada uno hace su accion y se cierra solo.
+
+  TEAMFIGHTS          Enciende o apaga la tira de teamfight.
+  AUTOMATICO          Devuelve la tira al modo automatico.
+  MAPA abrir-cerrar   Abre o cierra el mapa gigante.
+  replay_10           Repeticion de los ultimos 10 segundos.
+  replay_30           Repeticion de los ultimos 30 segundos.
+  replay_45           Repeticion de los ultimos 45 segundos.
+  replay_60           Repeticion de los ultimos 60 segundos.
+  BUFFER probar       Guarda el bufer y dice si aparecio el archivo.
+  COMPROBAR OBS       Dice si SyB3D habla con OBS.
+
+CÓMO SE USAN
+------------
+Doble clic. Nada mas. El servidor tiene que estar corriendo (iniciar.bat).
+
+Si quieres que se vean con el icono del programa en vez del generico de
+Windows, ejecuta una vez "crear-accesos-con-icono.vbs" y tendras los mismos
+botones como accesos directos.
+
+OJO: LOS .VBS NO SE PUEDEN MOVER SOLOS
+--------------------------------------
+Si mueves un .vbs a otra carpeta, sigue funcionando. Lo unico que se mueve con
+el es el nombre, la direccion va dentro.
+
+POR QUÉ 127.0.0.1 Y NO localhost
+--------------------------------
+El servidor escucha en 127.0.0.1, que es solo IPv4. Windows a veces resuelve
+"localhost" primero a IPv6 (::1) y la conexion falla en silencio. Con la
+direccion numerica no hay duda.
+
+SI PULSAS Y SALE UN AVISO
+-------------------------
+Ese aviso significa que el servidor no esta corriendo. Abre iniciar.bat.
+
+SI NO SALE NADA Y TAMPOCO HACES LA ACCION
+-----------------------------------------
+Abre COMPROBAR OBS: dice si SyB3D esta hablando con OBS y que le falta.
+
+LA REPETICIÓN NO SALE SOLA
+--------------------------
+Por diseño, la repeticion se queda en pausa y oculta. La ensenas tu con el
+ojito de la fuente REPLAY en OBS. Si la quieres automatica al pulsar, hay que
+tocar replay.js.

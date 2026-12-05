@@ -1,0 +1,14 @@
+{
+  "name": "syb3d-hud-unificado",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Draft e ingame de SyB en un solo servidor local",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}

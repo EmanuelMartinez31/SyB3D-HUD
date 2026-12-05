@@ -1,0 +1,107 @@
+{
+  "activo": true,
+  "desdeSegundo": 30,
+  "cadaSegundos": 20,
+  "orden": [
+    "top",
+    "jungle",
+    "mid",
+    "bot",
+    "support"
+  ],
+  "ver": "solo&cleanoutput&noaudio&codec=h264&quality=2&fps=30&cover",
+  "emitir": "quality=1&maxframerate=30&noaudio",
+  "equipos": {
+    "UPA ESPORTS": {
+      "top": "upaesptop2d385c",
+      "jungle": "upaespjge03412",
+      "mid": "upaespmid235c96",
+      "bot": "upaespadc14c233",
+      "support": "upaespsup079b85"
+    },
+    "ANAHUAC MAYAB": {
+      "top": "anahuatop8a08fb",
+      "jungle": "anahuajg31ceb4",
+      "mid": "anahuamid607319",
+      "bot": "anahuaadc289e75",
+      "support": "anahuasup2795d0"
+    },
+    "T2": {
+      "top": "t2top2da36e",
+      "jungle": "t2jge382a8",
+      "mid": "t2mid7c735f",
+      "bot": "t2adc53d4d7",
+      "support": "t2sup2bb17a"
+    },
+    "OCELOTL ESPORTS": {
+      "top": "ocelottopa9d007",
+      "jungle": "ocelotjg0a2266",
+      "mid": "ocelotmidab0c28",
+      "bot": "ocelotadcd5b78b",
+      "support": "ocelotsup455a96"
+    },
+    "JUANITO CAMARADA": {
+      "top": "juanittop57ca02",
+      "jungle": "juanitjgcdd3f4",
+      "mid": "juanitmid4cba08",
+      "bot": "juanitadc6a8291",
+      "support": "juanitsupf2aa07"
+    },
+    "ARNULFO PISTOLAS": {
+      "top": "arnulftopd329ef",
+      "jungle": "arnulfjga20aaa",
+      "mid": "arnulfmid864219",
+      "bot": "arnulfadc22b5c0",
+      "support": "arnulfsup7df4b0"
+    },
+    "ROG Gaming": {
+      "top": "roggamtop63cddc",
+      "jungle": "roggamjgdc38f9",
+      "mid": "roggammid140666",
+      "bot": "roggamadc1f702f",
+      "support": "roggamsup23db40"
+    },
+    "Lobos Grises": {
+      "top": "lobosgtop5aefc4",
+      "jungle": "lobosgjg7c4ad0",
+      "mid": "lobosgmidcbb741",
+      "bot": "lobosgadc352e0f",
+      "support": "lobosgsup8df280"
+    },
+    "LOBOS GRISES": {
+      "top": "lobosgtop86b7b0",
+      "jungle": "lobosgjg9f8576",
+      "mid": "lobosgmid7256f2",
+      "bot": "lobosgadc6283c7",
+      "support": "lobosgsup924733"
+    },
+    "NUTRIAS": {
+      "top": "nutriatopfb9150",
+      "jungle": "nutriajgb0ba8e",
+      "mid": "nutriamida1b36a",
+      "bot": "nutriaadc9e216d",
+      "support": "nutriasupac9f90"
+    },
+    "NUTRIAS FC": {
+      "top": "nutriatoped82b5",
+      "jungle": "nutriajgcb3db5",
+      "mid": "nutriamiddab870",
+      "bot": "nutriaadc3bfd9b",
+      "support": "nutriasup3f9d9c"
+    },
+    "Los Mas Capitos": {
+      "top": "losmastop51a4f6",
+      "jungle": "losmasjg1d6098",
+      "mid": "losmasmid8e884c",
+      "bot": "losmasadc4e585d",
+      "support": "losmassup085487"
+    },
+    "The arc": {
+      "top": "thearctop2ce25d",
+      "jungle": "thearcjgce805c",
+      "mid": "thearcmida34446",
+      "bot": "thearcadc4da8e1",
+      "support": "thearcsupb4a892"
+    }
+  }
+}

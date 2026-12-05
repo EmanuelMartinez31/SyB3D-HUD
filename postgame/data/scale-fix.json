@@ -1,0 +1,31 @@
+{
+  "scaleFix": {
+    "zac": 1.35,
+    "xerath": 0.85,
+    "syndra": 0.85,
+    "viego": 1.25,
+    "akali": 0.95,
+    "thresh": 1.6,
+    "yuumi": 1.4,
+    "tahmkench": 0.85,
+    "rammus": 0.85,
+    "skarner": 0.8,
+    "kled": 1.2,
+    "smolder": 0.8,
+    "blitzcrank": 0.85,
+    "seraphine": 0.85,
+    "gragas": 0.85,
+    "milio": 0.85,
+    "neeko": 0.85,
+    "khazix": 0.85,
+    "renekton": 0.9,
+    "nocturne": 0.55,
+    "alistar": 0.9,
+    "gwen": 0.9,
+    "ornn": 0.85,
+    "qiyana": 0.85,
+    "leesin": 0.85,
+    "ekko": 0.9
+  },
+  "updatedAt": "2026-12-02T23:50:21.538Z"
+}

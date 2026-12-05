@@ -1,0 +1,1041 @@
+/* POSTPARTIDA · ESTILOS
+   Primero se declaran las tipografías y los colores. Después, cada sección
+   numerada corresponde a una zona visible de la pantalla. */
+
+@font-face {
+  font-family: Barlow;
+  src: url('/overlay/assets/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Barlow;
+  src: url('/overlay/assets/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url('/overlay/assets/fonts/-F6qfjptAgt5VM-kVkqdyU8n3vAO8lc.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  --blue: #35a7ff;
+  --blue-light: #87d4ff;
+  --red: #f05262;
+  --red-light: #ff9b9e;
+  --gold: #e8c77b;
+  /* R99 · canales sueltos para las transparencias (compatible con el navegador de OBS) */
+  --blue-rgb: 53 167 255;
+  --red-rgb: 240 82 98;
+  --gold-rgb: 232 199 123;
+  --ink: #080b12;
+  --muted: #9aa6ba;
+}
+/* 01. TIPOGRAFÍAS, COLORES Y REGLAS GENERALES
+   Arriba se declaran las fuentes y los colores; aquí empieza la base visual. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+body {
+  font-family: Barlow, 'Arial Narrow', sans-serif;
+  color: #eef3fb;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] {
+  display: none !important;
+}
+/* 02. ESCENARIO 1920 × 1080
+   Toda la pantalla se dibuja aquí; main.js la escala si OBS usa otro tamaño. */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(ellipse at 8% 40%, rgb(var(--blue-rgb) / 20%), transparent 42%),
+    radial-gradient(ellipse at 92% 70%, rgb(var(--red-rgb) / 17%), transparent 43%),
+    linear-gradient(125deg, #0c111c 0%, #080b12 45%, #0e0c13 100%);
+}
+#stage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+  pointer-events: none;
+}
+/* 03. ENCABEZADO
+   Torneo, título, logos principales, formato y número de juego. */
+.topline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue) 0 33%, var(--gold) 45% 55%, var(--red) 67% 100%);
+}
+.header {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 25px;
+  height: 70px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: 0.13em;
+  font-weight: 800;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+/* Logo del torneo junto al nombre. Si el panel no manda logo, el hueco
+   desaparece y el nombre queda igual que antes. */
+.tournament-logo {
+  /* (r81) Del mismo tamaño que los patrocinadores: antes medía 26 px y se
+     quedaba diminuto al lado de ellos. */
+  height: 52px;
+  width: auto;
+  max-width: 340px;
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+/* (r81) Los dos patrocinadores del panel, a los lados del título. El hueco es
+   el mismo del draft (340 x 78 px de tope) y cada logo se queda en su tamaño
+   natural si cabe; si es más grande, se encoge sin deformarse. */
+.sponsor-logo {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 340px;
+  max-height: 78px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
+}
+.sponsor-logo[hidden] {
+  display: none;
+}
+#sponsor-left {
+  right: calc(50% + 340px);
+}
+#sponsor-right {
+  left: calc(50% + 340px);
+}
+.tournament-logo[hidden] {
+  display: none;
+}
+.brand span {
+  display: block;
+  max-width: 440px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title {
+  text-align: center;
+}
+.title small {
+  display: block;
+  font:
+    600 11px Plex,
+    monospace;
+  letter-spacing: 0.34em;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.title h1 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  font-weight: 800;
+}
+.title-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+}
+.meta {
+  text-align: right;
+  font:
+    600 12px Plex,
+    monospace;
+  color: #9aa6ba;
+  letter-spacing: 0.08em;
+}
+.meta b,
+.meta span {
+  display: block;
+}
+.meta b {
+  color: var(--gold);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+/* 04. BARRA DEL MEDIO
+   Una sola franja entre las dos filas de tarjetas: equipo azul a la izquierda,
+   rojo a la derecha, marcador y duración en el centro. Sustituye a las dos
+   franjas que iban encima de cada equipo. */
+.midbar {
+  position: absolute;
+  left: 34px;
+  top: 541px;
+  width: 1852px;
+  height: 62px;
+  display: grid;
+  grid-template-columns: 1fr 236px 1fr;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(22, 33, 49, 0.97), rgba(12, 16, 25, 0.98));
+  border: 1px solid #293344;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+/* El filo de color marca de qué lado es cada mitad. */
+.midbar:before,
+.midbar:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+.midbar:before {
+  left: 0;
+  background: var(--blue);
+}
+.midbar:after {
+  right: 0;
+  background: var(--red);
+}
+.mid-side {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  min-width: 0;
+}
+.mid-side.right {
+  justify-content: flex-end;
+  text-align: right;
+}
+.mid-tag {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  max-width: 74px;
+  height: 32px;
+  padding: 0 7px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border: 1px solid currentColor;
+  transform: skew(-7deg);
+  background: rgba(53, 167, 255, 0.08);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.mid-side.left .mid-tag {
+  color: var(--blue-light);
+}
+.mid-side.right .mid-tag {
+  color: var(--red-light);
+  background: rgb(var(--red-rgb) / 8%);
+}
+.mid-team {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mid-team strong {
+  font-size: 24px;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mid-team small {
+  font: 600 10px Plex;
+  color: #9aa6ba;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+/* VICTORIA / DERROTA, pegada al nombre del equipo. */
+.mid-result {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.mid-result:before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.mid-result.win {
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / 12%);
+}
+.mid-result.loss {
+  color: #98a4b8;
+  background: rgba(120, 132, 152, 0.1);
+}
+.mid-center {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 16px;
+  border-inline: 1px solid #293344;
+}
+.mid-score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.mid-score strong {
+  font: 600 30px Plex;
+  letter-spacing: -0.04em;
+}
+.mid-score span {
+  font: 600 14px Plex;
+  color: #7f8ba0;
+}
+.mid-duration {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.mid-duration small {
+  font: 600 8px Plex;
+  color: #93a0b4;
+  letter-spacing: 0.14em;
+}
+.mid-duration strong {
+  font: 600 17px Plex;
+  letter-spacing: -0.02em;
+}
+/* 05. REJILLA Y TARJETAS
+   Cinco tarjetas por equipo. "backwards" evita que la animación deje
+   un transform permanente que altere el orden de las capas. */
+.cards {
+  position: absolute;
+  left: 34px;
+  top: 103px;
+  width: 1852px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+.cards.redcards {
+  top: 611px;
+}
+.card {
+  --team: var(--blue);
+  --team-light: var(--blue-light);
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  background: linear-gradient(110deg, rgba(23, 32, 47, 0.98), rgba(13, 17, 27, 0.98) 68%);
+  border: 1px solid #2b3547;
+  border-top: 3px solid var(--team);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  animation: card-in 220ms ease-out backwards;
+}
+.card.redcard {
+  --team: var(--red);
+  --team-light: var(--red-light);
+}
+.card:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 18% 34%,
+    color-mix(in srgb, var(--team) 20%, transparent),
+    transparent 50%
+  );
+  pointer-events: none;
+}
+.card:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--team), transparent 75%);
+  opacity: 0.65;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* 06. CAMPEÓN, LÍNEA Y MARCA DE AGUA
+   El logo usa la capa 2. El canvas WebGL usa la 3 y dibuja el modelo encima. */
+.role {
+  position: absolute;
+  z-index: 5;
+  left: 11px;
+  top: 10px;
+  color: var(--team-light);
+  font: 600 10px Plex;
+  letter-spacing: 0.13em;
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--team) 45%, transparent);
+  background: rgba(6, 9, 15, 0.72);
+}
+.team-watermark {
+  position: absolute;
+  z-index: 2;
+  left: -2px;
+  top: 25px;
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  /* Ajusta solo este número para hacer el logo más o menos visible. */
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+.model3d {
+  position: absolute;
+  z-index: 2;
+  left: 10px;
+  top: 42px;
+  width: 226px;
+  height: 214px;
+  overflow: hidden;
+}
+.model3d:after {
+  content: '';
+  position: absolute;
+  left: 24px;
+  right: 18px;
+  bottom: 1px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--team);
+  filter: blur(11px);
+  opacity: 0.32;
+}
+.model-fallback {
+  position: absolute;
+  left: 42px;
+  top: 50px;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--team) 60%, transparent);
+  opacity: 0.72;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4));
+}
+.model-missing {
+  position: absolute;
+  left: 18px;
+  top: 148px;
+  width: 135px;
+  text-align: center;
+  font: 600 8px Plex;
+  color: #aab5c5;
+  letter-spacing: 0.08em;
+}
+/* 07. NOMBRE DEL JUGADOR Y CAMPEÓN
+   La banda oscura permanece en la capa 5, por delante del modelo. */
+.identity {
+  position: absolute;
+  z-index: 5;
+  left: 10px;
+  right: 10px;
+  bottom: 113px;
+  padding: 7px 10px 6px;
+  background: linear-gradient(90deg, rgba(5, 8, 14, 0.97), rgba(8, 12, 20, 0.9));
+  border-left: 2px solid var(--team);
+  text-shadow: 0 2px 4px #000;
+}
+.identity strong {
+  display: block;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.identity span {
+  display: block;
+  margin-top: 4px;
+  color: var(--team-light);
+  font: 600 10px Plex;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 08. KDA Y DAÑO
+   Estadísticas principales de la esquina superior derecha. */
+.stats {
+  position: absolute;
+  z-index: 5;
+  right: 13px;
+  top: 9px;
+  width: 152px;
+  text-align: right;
+}
+.kda-label {
+  font: 600 8px Plex;
+  color: #9aa6ba;
+  letter-spacing: 0.17em;
+}
+.kda {
+  font: 600 27px Plex;
+  letter-spacing: -0.07em;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+.kda i {
+  font-style: normal;
+  color: #7f8ba0;
+  font-size: 20px;
+}
+.kda-ratio {
+  font: 600 9px Plex;
+  color: #a9b4c6;
+  letter-spacing: 0.03em;
+  margin-bottom: 0;
+}
+/* 08b. RUNAS
+   Página completa del jugador: cada árbol con su nombre, la piedra angular,
+   las runas elegidas y los tres fragmentos. El panel crece hacia arriba
+   (queda anclado por abajo) para usar el hueco libre bajo el KDA sin tocar
+   el badge MVP, que sigue justo debajo. */
+.runepage {
+  position: absolute;
+  z-index: 5;
+  right: 13px;
+  /* Anclado arriba Y abajo: el panel siempre rellena el hueco entre el KDA y el
+     MVP, aunque el jugador tenga menos runas o falten fragmentos. Antes solo
+     estaba anclado abajo y, con menos contenido, quedaba hueco libre arriba. */
+  top: 68px;
+  bottom: 221px;
+  width: 152px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1px;
+  padding: 4px 6px;
+  background: rgba(5, 8, 14, 0.72);
+  border: 1px solid #293244;
+}
+.rune-tree {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: visible;
+}
+.rune-tree-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.rune-tree-name {
+  margin-bottom: 4px; /* aire entre el nombre del árbol y sus iconos */
+  font: 600 9px Plex, monospace;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #9aa6ba;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rune-tree.primary .rune-tree-name {
+  color: var(--team-light);
+}
+.rune-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 44px; /* igual que la piedra angular: nunca la pisa el nombre */
+  flex: 1 1 auto;
+}
+.rune-tree.secondary .rune-line {
+  min-height: 30px; /* igual que las runas elegidas */
+}
+/* El nombre del segundo árbol también necesita aire respecto a la piedra
+   angular del primero. */
+.rune-tree + .rune-tree .rune-tree-name {
+  margin-top: 4px;
+}
+.rune-shards {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 21px;
+}
+/* Si el jugador no trae fragmentos, esa fila desaparece y su alto se reparte
+   como aire entre los nombres y los iconos. */
+.rune-shards:empty {
+  display: none;
+}
+.rune-icon {
+  display: block;
+  object-fit: contain;
+  flex: none;
+}
+.rune-icon.style {
+  width: 12px;
+  height: 12px;
+  opacity: 0.9;
+}
+.rune-icon.keystone {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--gold-rgb) / 55%);
+  background: rgba(3, 5, 9, 0.85);
+  padding: 2px;
+}
+.rune-icon.pick {
+  width: 30px;
+  height: 30px;
+  opacity: 0.92;
+}
+.rune-icon.shard {
+  width: 21px;
+  height: 21px;
+  opacity: 0.75;
+}
+.rune-icon[hidden] {
+  display: none;
+}
+.rune-tree-name[hidden] {
+  display: none;
+}
+/* 08c. HECHIZOS DE INVOCADOR
+   Los dos hechizos viven en el hueco libre a la derecha del inventario. */
+.spellpair {
+  position: absolute;
+  z-index: 5;
+  right: 13px;
+  bottom: 11px;
+  display: flex;
+  gap: 5px;
+}
+.spellslot {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: #101622;
+  border: 1px solid #384255;
+  box-shadow: 0 2px 4px #000;
+  overflow: hidden;
+}
+.spellslot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.spellslot.empty {
+  opacity: 0.4;
+}
+/* 09. CS, ORO, VISIÓN Y WARDS
+   Cuatro columnas iguales en la parte inferior de la tarjeta. */
+.statgrid {
+  position: absolute;
+  z-index: 5;
+  left: 11px;
+  right: 11px;
+  bottom: 45px;
+  height: 64px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(5, 8, 14, 0.76);
+  border: 1px solid #293244;
+}
+.ministat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #293244;
+  min-width: 0;
+}
+.ministat:last-child {
+  border: 0;
+}
+.ministat span {
+  font: 600 8px Plex;
+  color: #9aa6ba;
+  letter-spacing: 0.09em;
+}
+.ministat strong {
+  font: 600 17px Plex;
+  line-height: 1.35;
+  color: #e7edf7;
+  white-space: nowrap;
+}
+.ministat small {
+  font: 600 7px Plex;
+  color: #929eb2;
+  white-space: nowrap;
+}
+/* 10. INVENTARIO Y DISTINCIÓN DE MVP
+   Seis objetos; el trinket no forma parte de esta fila. */
+.items {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  right: 12px;
+  bottom: 11px;
+  display: flex;
+  gap: 5px;
+}
+.item {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: #101622;
+  border: 1px solid #384255;
+  box-shadow: 0 2px 4px #000;
+  overflow: hidden;
+}
+.item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.item.empty {
+  opacity: 0.45;
+}
+.mvp {
+  position: absolute;
+  z-index: 6;
+  top: 207px;
+  right: 13px;
+  width: 132px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #fff0b8 0%, var(--gold) 46%, #bd8b3d 100%);
+  color: #18130a;
+  border: 1px solid #ffe9ad;
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  filter: drop-shadow(0 0 8px rgb(var(--gold-rgb) / 38%));
+  font-size: 29px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-indent: 0.17em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.mvp:before {
+  content: '';
+  position: absolute;
+  inset: 4px 8px;
+  border-top: 1px solid rgba(24, 19, 10, 0.28);
+  border-bottom: 1px solid rgba(24, 19, 10, 0.28);
+  pointer-events: none;
+}
+/* 11. CAPAS GLOBALES
+   Un único canvas dibuja los diez modelos mediante viewports recortados. */
+#webgl {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+#demo-badge {
+  position: absolute;
+  z-index: 6;
+  right: 34px;
+  top: 96px;
+  padding: 4px 8px;
+  background: var(--gold);
+  color: #18130a;
+  font: 800 10px Plex;
+  letter-spacing: 0.08em;
+}
+/* Bandas de línea: una por línea, en el hueco entre la tarjeta azul y la roja
+   de esa misma línea (103 + 430 = 533 arriba, 611 abajo). Mientras se ven, tapan
+   la barra del marcador, que está justo detrás; al retirarse vuelve a verse
+   igual que antes, porque no se toca. */
+.lanebands {
+  position: absolute;
+  z-index: 30;
+  left: 34px;
+  top: 534px;
+  width: 1852px;
+  height: 74px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 300ms ease, transform 300ms ease;
+  pointer-events: none;
+}
+.lanebands.on {
+  opacity: 1;
+  transform: none;
+}
+.laneband {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px 3px;
+  background: linear-gradient(165deg, rgba(9, 13, 21, 0.975), rgba(6, 9, 15, 0.965));
+  border: 1px solid rgba(70, 96, 128, 0.5);
+  border-top: 2px solid #3a4d64;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.laneband.on {
+  opacity: 1;
+}
+.lb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lb-role {
+  font: 800 9.5px Plex;
+  letter-spacing: 0.12em;
+  color: #8fa0b8;
+  flex: none;
+}
+.lb-verso {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.lb-verso b {
+  font: 700 9.5px Plex;
+  color: #cfdaea;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-verso em {
+  font: 600 7.5px Plex;
+  font-style: normal;
+  color: #6f8095;
+  flex: none;
+}
+.lb-b,
+.lb-r {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+.lb-b {
+  background: var(--blue);
+}
+.lb-r {
+  background: var(--red);
+}
+.lb-value {
+  font: 800 12.5px Plex;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-light);
+  flex: none;
+}
+.lb-chart {
+  display: block;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+.lb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 7.5px Plex;
+  letter-spacing: 0.04em;
+  color: #93a4bb;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Panel central: la ventaja entre los dos equipos. */
+.goldpanel {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  top: 50%;
+  width: 1300px;
+  height: 520px;
+  transform: translate(-50%, -46%) scale(0.985);
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(150deg, #0c111a, #06090f);
+  border: 1px solid #26313f;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: opacity 460ms ease, transform 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.goldpanel.on {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.gp-head {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 18px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #22303f;
+}
+.gp-title h2 {
+  margin: 0;
+  font: 800 18px Barlow;
+  letter-spacing: 0.18em;
+  color: #f0e2bd;
+}
+.gp-title small {
+  display: block;
+  margin-top: 3px;
+  font: 600 9px Plex;
+  letter-spacing: 0.2em;
+  color: #8c9cb2;
+}
+.gp-totals {
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  font-variant-numeric: tabular-nums;
+}
+.gp-totals div {
+  text-align: right;
+}
+.gp-tag {
+  display: block;
+  font: 600 9px Plex;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gp-total {
+  font: 800 25px Plex;
+}
+.gp-total.b {
+  color: var(--blue-light);
+}
+.gp-total.r {
+  color: var(--red-light);
+}
+.gp-body {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 94px;
+  bottom: 48px;
+}
+.gp-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gp-foot {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 14px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 9px Plex;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.gp-final b {
+  font-weight: 800;
+}
+/* 12. ACCESIBILIDAD
+   Respeta la preferencia del sistema de reducir movimiento. */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+  .lanebands,
+  .laneband,
+  .goldpanel {
+    transition: none;
+  }
+}

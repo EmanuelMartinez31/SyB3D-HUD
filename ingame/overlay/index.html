@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SyB Ingame Overlay</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/styles.css?v=175">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="viewport" aria-label="HUD de partida League of Legends">
+    <div id="stage">
+      <!-- Los dos temporizadores van en las esquinas: vacuarvas a la
+           izquierda y dragón a la derecha. En cada uno, el contador va a la
+           izquierda y el icono a la derecha. -->
+      <section class="objectives" aria-label="Temporizadores de objetivos">
+        <!-- Vacularvas: el icono va a la IZQUIERDA y el tiempo a la derecha,
+             como estaba siempre. -->
+        <div id="objective-secondary" class="objective objective-grubs">
+          <img id="objective-secondary-icon" class="objective-icon" src="./assets/objectives/grub.png" alt="" aria-hidden="true">
+          <span class="objective-copy"><strong>--:--</strong></span>
+        </div>
+        <!-- Dragón: al revés que las vacuarvas, el tiempo a la IZQUIERDA y el
+             icono a la DERECHA. -->
+        <div id="objective-dragon" class="objective objective-dragon">
+          <span class="objective-copy"><strong>--:--</strong></span>
+          <img id="objective-dragon-icon" class="objective-icon" src="./assets/objectives/dragon.png" alt="" aria-hidden="true">
+        </div>
+      </section>
+
+      <!-- Respaldo opaco bajo los biseles: cubre el marcador nativo sin
+           confundirse con los elementos OCR, que se ocultan en Replay. -->
+      <div class="native-topbar-mask" aria-hidden="true"></div>
+      <header class="topbar" aria-label="Marcador de la partida">
+        <section class="top-team top-team-blue">
+          <div id="blue-series-score" class="series-score" title="Victorias del equipo azul en la serie" hidden></div>
+          <div class="team-emblem"><img id="blue-team-logo" class="team-logo" alt="" hidden><span id="blue-emblem">A</span></div>
+          <div class="team-identity"><strong id="blue-name">AZUL</strong></div>
+          <div class="top-stat top-cs" title="Súbditos y monstruos (CS)"><span class="cs-tag">CS</span><strong id="blue-cs">0</strong></div>
+          <div class="top-stat" title="Torretas destruidas"><img class="tower-icon" src="./assets/objectives/tower.png" alt="" aria-hidden="true"><strong id="blue-towers">0</strong></div>
+          <div class="top-gold-wrap">
+            <div class="top-gold"><img class="gold-icon" src="./assets/ui/gold.svg" alt="" aria-hidden="true"><strong id="blue-gold">0.0K</strong></div>
+            <span id="blue-gold-lead" class="team-gold-lead blue" title="Ventaja de oro del equipo azul" hidden></span>
+          </div>
+        </section>
+
+        <div class="game-center">
+          <strong id="blue-kills" class="center-kills center-kills-blue">0</strong>
+          <div class="game-clock">
+            <span id="series-format" class="series-format">BO1</span>
+            <span id="game-label" class="live-caption">PARTIDA 1 DE 1</span>
+            <strong id="game-time">00:00</strong>
+            <span id="game-patch" class="game-patch" title="Parche actual de League of Legends">PARCHE —</span>
+          </div>
+          <strong id="red-kills" class="center-kills center-kills-red">0</strong>
+        </div>
+
+        <section class="top-team top-team-red">
+          <div class="top-gold-wrap">
+            <div class="top-gold"><img class="gold-icon" src="./assets/ui/gold.svg" alt="" aria-hidden="true"><strong id="red-gold">0.0K</strong></div>
+            <span id="red-gold-lead" class="team-gold-lead red" title="Ventaja de oro del equipo rojo" hidden></span>
+          </div>
+          <div class="top-stat" title="Torretas destruidas"><img class="tower-icon" src="./assets/objectives/tower.png" alt="" aria-hidden="true"><strong id="red-towers">0</strong></div>
+          <div class="top-stat top-cs" title="Súbditos y monstruos (CS)"><span class="cs-tag">CS</span><strong id="red-cs">0</strong></div>
+          <div class="team-identity"><strong id="red-name">ROJO</strong></div>
+          <div class="team-emblem"><img id="red-team-logo" class="team-logo" alt="" hidden><span id="red-emblem">R</span></div>
+          <div id="red-series-score" class="series-score" title="Victorias del equipo rojo en la serie" hidden></div>
+        </section>
+
+        <!-- (r82) 1 vs 1: las tres formas de ganar la partida. Va como segunda
+             fila de la propia barra de arriba y solo se ve en ese modo. -->
+        <div id="win-rules" class="win-rules" aria-label="Reglas de victoria">
+          <div class="win-rule" data-regla="torre"><span class="win-dot" aria-hidden="true"></span><b>PRIMERA TORRE</b><i class="win-who"></i></div>
+          <div class="win-rule" data-regla="cs"><span class="win-dot" aria-hidden="true"></span><b>PRIMEROS 100 CS</b><i class="win-who"></i></div>
+          <div class="win-rule" data-regla="kill"><span class="win-dot" aria-hidden="true"></span><b>PRIMERA KILL</b><i class="win-who"></i></div>
+        </div>
+      </header>
+
+      <!-- Barra de presentación del inicio. Mientras están las runas y las
+           fichas (del segundo 0 al 30) el marcador y la banda de objetivos se
+           retiran y aquí quedan el escudo y el nombre de cada equipo, el VS y
+           el logo del torneo, sobre un fondo muy transparente. -->
+      <section id="intro-banner" class="intro-banner" aria-label="Equipos de la partida" hidden>
+        <div class="intro-side intro-side-blue">
+          <div class="intro-emblem">
+            <img id="intro-blue-logo" class="intro-logo" alt="" hidden>
+            <span id="intro-blue-emblem" class="intro-emblem-letter">A</span>
+          </div>
+          <strong id="intro-blue-name" class="intro-name">AZUL</strong>
+        </div>
+        <div class="intro-center">
+          <img id="intro-tournament-logo" class="intro-tournament" alt="" hidden>
+          <span class="intro-vs" aria-hidden="true">VS</span>
+        </div>
+        <div class="intro-side intro-side-red">
+          <div class="intro-emblem">
+            <img id="intro-red-logo" class="intro-logo" alt="" hidden>
+            <span id="intro-red-emblem" class="intro-emblem-letter">R</span>
+          </div>
+          <strong id="intro-red-name" class="intro-name">ROJO</strong>
+        </div>
+      </section>
+
+      <section class="objective-ribbon" aria-label="Objetivos conseguidos por equipo">
+        <div class="team-objective-tray blue" aria-label="Objetivos del equipo azul">
+          <span class="objective-counter" title="Vacularbas"><img src="./assets/objectives/grub.png" alt="" aria-hidden="true"><strong id="blue-grubs-score">0</strong></span>
+          <span class="objective-counter" title="Heraldos"><img src="./assets/objectives/riftherald.png" alt="" aria-hidden="true"><strong id="blue-herald-score">0</strong></span>
+          <span class="objective-counter" title="Barones"><img src="./assets/objectives/baron.png" alt="" aria-hidden="true"><strong id="blue-baron-score">0</strong></span>
+          <div id="blue-dragon-list" class="dragon-history" aria-label="Dragones del equipo azul"></div>
+        </div>
+        <div class="objective-ribbon-center" aria-label="Tiempo restante de los buffs de objetivo">
+          <div id="buff-bar-blue" class="buff-bar buff-bar-blue" hidden>
+            <img id="buff-icon-blue" class="buff-icon" alt="" aria-hidden="true">
+            <span class="buff-track"><i id="buff-fill-blue"></i></span>
+            <b id="buff-time-blue" class="buff-time">--:--</b>
+          </div>
+          <div id="buff-bar-red" class="buff-bar buff-bar-red" hidden>
+            <img id="buff-icon-red" class="buff-icon" alt="" aria-hidden="true">
+            <span class="buff-track"><i id="buff-fill-red"></i></span>
+            <b id="buff-time-red" class="buff-time">--:--</b>
+          </div>
+        </div>
+        <div class="team-objective-tray red" aria-label="Objetivos del equipo rojo">
+          <span class="objective-counter" title="Vacularbas"><img src="./assets/objectives/grub.png" alt="" aria-hidden="true"><strong id="red-grubs-score">0</strong></span>
+          <span class="objective-counter" title="Heraldos"><img src="./assets/objectives/riftherald.png" alt="" aria-hidden="true"><strong id="red-herald-score">0</strong></span>
+          <span class="objective-counter" title="Barones"><img src="./assets/objectives/baron.png" alt="" aria-hidden="true"><strong id="red-baron-score">0</strong></span>
+          <div id="red-dragon-list" class="dragon-history" aria-label="Dragones del equipo rojo"></div>
+        </div>
+      </section>
+
+      <div id="connection" class="connection" role="status">CONECTANDO</div>
+      <div id="demo-badge" class="demo-badge" hidden>VISTA PREVIA · DATOS DEMO</div>
+
+      <section class="scoreboard" aria-label="Estadísticas de los diez jugadores">
+        <div class="teams-grid">
+          <section id="blue-players" class="team-players team-blue" aria-label="Equipo azul"></section>
+          <section id="gold-matchups" class="gold-matchups" aria-label="Oro individual y diferencia por línea"></section>
+          <section id="red-players" class="team-players team-red" aria-label="Equipo rojo"></section>
+        </div>
+      </section>
+
+      <aside id="voidgrub-alert" class="voidgrub-alert" aria-label="Las tres vacularbas han sido eliminadas" hidden>
+        <div class="voidgrub-models" aria-hidden="true"></div>
+        <div class="voidgrub-caption"><strong>VACULARVAS</strong><span class="alert-label">TRÍO ELIMINADO</span><b class="alert-team" hidden></b></div>
+      </aside>
+
+      <aside id="baron-alert" class="baron-alert" aria-label="Barón eliminado" hidden>
+        <div class="baron-models" aria-hidden="true"></div>
+        <div class="baron-caption"><strong>BARÓN</strong><span class="alert-label">OBJETIVO ELIMINADO</span><b class="alert-team" hidden></b></div>
+      </aside>
+
+      <aside id="herald-alert" class="herald-alert" aria-label="Heraldo eliminado" hidden>
+        <div class="herald-models" aria-hidden="true"></div>
+        <div class="herald-caption"><strong>HERALDO</strong><span class="alert-label">OBJETIVO ELIMINADO</span><b class="alert-team" hidden></b></div>
+      </aside>
+
+      <aside id="dragon-alert" class="dragon-alert" aria-label="Dragón eliminado" hidden>
+        <div class="dragon-models" aria-hidden="true"></div>
+        <div class="dragon-caption"><strong>DRAGÓN DE AIRE</strong><span class="alert-label">OBJETIVO ELIMINADO</span><b class="alert-team" hidden></b></div>
+      </aside>
+
+      <div id="rune-intro" class="rune-intro" aria-label="Runas de los equipos" hidden>
+        <div id="rune-side-blue" class="rune-side"></div>
+        <div id="rune-side-red" class="rune-side"></div>
+      </div>
+
+      <section id="deck-intro" class="deck-intro" aria-label="Presentación de los jugadores" hidden>
+        <div id="deck-blue" class="deck-side deck-side-blue"></div>
+        <div class="deck-role">
+          <span id="deck-role-label" class="deck-role-label"></span>
+          <span class="deck-vs" aria-hidden="true">VS</span>
+        </div>
+        <div id="deck-red" class="deck-side deck-side-red"></div>
+      </section>
+
+      <section id="fight-strip" class="fight-strip" aria-label="Teamfight en curso" hidden>
+        <div class="fight-side fight-side-blue" id="fight-blue"></div>
+        <div class="fight-center" aria-hidden="true">
+          <img id="fight-tournament-logo" class="fight-logo" alt="" hidden>
+        </div>
+        <div class="fight-side fight-side-red" id="fight-red"></div>
+      </section>
+
+      <!-- Cámaras de los jugadores: una pegada a cada lado de la tabla.
+           Aparecen con la tabla (segundo 30) y van cambiando de línea cada
+           20 s. El equipo que ocupa cada lado lo manda el draft, así que si
+           cambian de lado entre partidas, las cámaras cambian con ellos. -->
+      <section id="camaras" class="camaras" aria-label="Cámaras de los jugadores" hidden>
+        <div class="camara camara-izq" data-lado="izq">
+          <div class="camara-video">
+            <iframe class="camara-a" title="" allow="autoplay; fullscreen" loading="lazy"></iframe>
+            <iframe class="camara-b" title="" allow="autoplay; fullscreen" loading="lazy"></iframe>
+          </div>
+          <div class="camara-pie">
+            <span class="camara-rol">TOP</span>
+            <strong class="camara-nombre">—</strong>
+          </div>
+        </div>
+        <div class="camara camara-der" data-lado="der">
+          <div class="camara-video">
+            <iframe class="camara-a" title="" allow="autoplay; fullscreen" loading="lazy"></iframe>
+            <iframe class="camara-b" title="" allow="autoplay; fullscreen" loading="lazy"></iframe>
+          </div>
+          <div class="camara-pie">
+            <span class="camara-rol">TOP</span>
+            <strong class="camara-nombre">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Avisos de asesinatos. Las filas van encima del marco del minimapa,
+           en su misma columna: cada asesinato añade una fila nueva abajo y las
+           anteriores suben. El cartel central solo sale de triple en adelante. -->
+      <section id="kill-feed" class="kill-feed" aria-label="Asesinatos" hidden></section>
+
+      <aside id="multikill" class="multikill" aria-label="Asesinato múltiple" hidden>
+        <span class="multikill-burst" aria-hidden="true"></span>
+        <span class="multikill-ring"><img id="multikill-icon" class="multikill-icon" alt=""></span>
+        <strong id="multikill-title" class="multikill-title"></strong>
+      </aside>
+
+      <!-- (r82) 1 vs 1: anuncio grande de victoria en el centro. Sale en cuanto
+           cae una de las tres reglas: primera torre, primeros 100 cs o primera kill. -->
+      <aside id="victory" class="victory" aria-label="Victoria" aria-live="polite" hidden>
+        <div class="victory-card">
+          <span class="victory-kicker">VICTORIA</span>
+          <div class="victory-body">
+            <span class="victory-portrait">
+              <img id="victory-icon" class="victory-icon" alt="">
+              <span id="victory-letter" class="victory-letter">?</span>
+            </span>
+            <div class="victory-text">
+              <strong id="victory-name" class="victory-name">—</strong>
+              <span class="victory-reason-wrap"><span class="victory-reason-label">POR</span><b id="victory-reason" class="victory-reason">—</b></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- R105 · MAPA GIGANTE
+           Se abre con el botón del Stream Deck. El mapa viene en perspectiva
+           desde assets/map/grieta-3d-r124.webp; aquí solo se coloca y se mueven los
+           globos. Va por debajo de la barra (z 20) y de la tabla (z 18) para
+           que esos dos se sigan viendo tal cual. -->
+      <section id="mapa-gigante" class="mapa-gigante" aria-hidden="true">
+        <div class="mapa-mundo">
+          <div class="mapa-mesa">
+            <img class="mapa-fondo" src="./assets/map/grieta-3d-r124.webp" alt="">
+            <div class="mapa-globos" id="mapa-globos"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="minimap-frame" aria-hidden="true"></div>
+
+      <aside class="sponsor" aria-label="Espacio para patrocinadores"></aside>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js?v=175"></script>
+</body>
+</html>

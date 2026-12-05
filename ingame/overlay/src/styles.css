@@ -1,0 +1,1850 @@
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf') format('truetype')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('../assets/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.ttf') format('truetype')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url('../assets/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.ttf') format('truetype')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url('../assets/fonts/-F6qfjptAgt5VM-kVkqdyU8n3twJ8lc.ttf') format('truetype')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/-F6qfjptAgt5VM-kVkqdyU8n3vAO8lc.ttf') format('truetype')}
+
+:root{
+  --p-ink-950:oklch(0.19 0.020 285);
+  --p-ink-900:oklch(0.22 0.022 285);
+  --p-ink-700:oklch(0.36 0.025 285);
+  --p-paper-100:oklch(0.96 0.010 95);
+  --p-paper-300:oklch(0.80 0.018 285);
+  --p-gold-400:oklch(0.88 0.140 95);
+  --p-blue-500:oklch(0.58 0.185 255);
+  --p-blue-300:oklch(0.76 0.120 245);
+  --p-red-500:oklch(0.55 0.205 22);
+  --p-red-300:oklch(0.72 0.145 25);
+  /* R99 · equivalentes para las transparencias: funcionan en cualquier navegador
+     (color-mix no existe en los navegadores viejos que lleva OBS). */
+  --accent-rgb:244 214 96;
+  --accent-dark:#6e602b;
+  --team-blue-rgb:14 120 228;
+  --team-blue-dark:#083d76;
+  --p-blue-300-rgb:107 185 248;
+  --team-red-rgb:206 32 54;
+  --team-red-dark:#6b111c;
+  --p-red-300-rgb:242 125 118;
+  --p-green-400:oklch(0.78 0.170 145);
+  --surface:var(--p-ink-950);
+  --surface-raised:var(--p-ink-900);
+  --line:var(--p-ink-700);
+  --text:var(--p-paper-100);
+  --text-muted:var(--p-paper-300);
+  --accent:var(--p-gold-400);
+  --team-blue:var(--p-blue-500);
+  --team-red:var(--p-red-500);
+  /* Buffs de objetivo: morado del barón y azul claro del dragón ancestral.
+     Se separan del resto de la paleta para que no se confundan con el azul
+     del equipo ni con el rojo. */
+  --buff-baron:oklch(0.70 0.190 305);
+  --buff-baron-light:oklch(0.86 0.115 310);
+  --buff-elder:oklch(0.83 0.115 225);
+  --buff-elder-light:oklch(0.94 0.060 220);
+  /* Minimapa: --minimap-size es el tamaño del minimapa del juego,
+     --minimap-mask cuánto del marco del juego se tapa y --frame-thick el
+     grosor de nuestra línea de color. */
+  --minimap-size:250px;
+  --minimap-mask:26px;
+  --minimap-right:9px;
+  --minimap-bottom:9px;
+  --panel-bg:oklch(0.15 0.018 285 / 1);
+  --panel-soft:oklch(0.17 0.020 285 / 0.99);
+  --font-ui:'Barlow Condensed','Arial Narrow',sans-serif;
+  --font-number:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:var(--font-ui);color:var(--text);-webkit-font-smoothing:antialiased;user-select:none}
+img{display:block;max-width:100%}
+#viewport{position:relative;width:100vw;height:100vh;overflow:hidden;background:transparent}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:transparent}
+
+.topbar{
+  position:absolute;z-index:20;left:390px;top:0;width:1140px;height:94px;
+  display:grid;grid-template-columns:1fr 238px 1fr;align-items:stretch;
+  background:var(--panel-bg);border:1px solid oklch(0.36 0.025 285 / 0.85);border-top:0;
+  clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,18px 100%);
+  filter:drop-shadow(0 5px 7px oklch(0.10 0.02 285 / 0.38));
+}
+.top-team{display:flex;align-items:stretch;min-width:0;padding:0 8px;gap:4px}
+.top-team-blue .series-score{margin-right:8px}
+.top-team-red .series-score{margin-left:8px}
+.top-team-blue{justify-content:flex-start;border-top:3px solid var(--team-blue)}
+.top-team-red{justify-content:flex-end;border-top:3px solid var(--team-red)}
+.team-emblem{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;align-self:center;border:1px solid currentColor;transform:skewX(10.84deg);margin-inline:2px}
+.team-emblem span{font:800 27px/1 var(--font-ui);transform:skewX(-10.84deg)}
+.team-logo{width:38px;height:38px;object-fit:contain;transform:skewX(-10.84deg)}
+/* La columna se inclina una sola vez: así todos los bloques comparten la misma
+   diagonal (18 px sobre los 94 px de alto de la barra) y ninguno queda recortado. */
+.series-score{align-self:stretch;display:flex;flex-direction:column;gap:2px;flex:0 0 13px;width:13px;margin-block:2px;
+  transform-origin:0 0;transform:skewX(10.84deg)}
+.top-team-red .series-score{transform-origin:100% 0;transform:skewX(-10.84deg)}
+.series-pip{flex:1 1 0;min-height:0;border:1px solid oklch(0.36 0.025 285 / 0.95);background:oklch(0.15 0.018 285 / 0.92)}
+.series-pip.blue.filled{background:var(--p-blue-300);border-color:var(--p-blue-300);box-shadow:0 0 6px rgb(var(--p-blue-300-rgb) / 55%)}
+.series-pip.red.filled{background:var(--p-red-300);border-color:var(--p-red-300);box-shadow:0 0 6px rgb(var(--p-red-300-rgb) / 55%)}
+.top-team-blue .team-emblem{color:var(--p-blue-300);background:rgb(var(--team-blue-rgb) / 12%)}
+.top-team-red .team-emblem{color:var(--p-red-300);background:rgb(var(--team-red-rgb) / 12%);transform:skewX(-10.84deg)}
+.top-team-red .team-emblem span,.top-team-red .team-logo{transform:skewX(10.84deg)}
+.team-identity{display:flex;flex-direction:column;flex:0 0 52px;min-width:52px;align-self:center;text-align:right}
+.team-identity strong{font-size:27px;line-height:.95;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-team-red .team-identity{text-align:left}
+.top-stat{display:flex;align-items:center;justify-content:center;gap:5px;height:44px;flex:0 0 68px;align-self:center}
+.tower-icon{width:32px;height:36px;object-fit:contain;filter:drop-shadow(0 1px 2px oklch(0.10 0.02 285 / 0.55))}
+.stat-label{color:var(--text-muted);font-size:11px;font-weight:700;letter-spacing:.08em;writing-mode:vertical-rl;transform:rotate(180deg)}
+.top-stat strong{font:600 27px/1 var(--font-number);white-space:nowrap}
+.top-gold-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 0 110px;align-self:center;min-width:0}
+.top-gold{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;flex:0 0 auto;margin-left:0}
+.team-gold-lead{display:block;padding:1px 6px;color:var(--p-ink-950);font:600 9px/1.25 var(--font-number);white-space:nowrap}
+.team-gold-lead.blue{background:var(--p-blue-300)}
+.team-gold-lead.red{background:var(--p-red-300)}
+.team-gold-lead.stale{background:var(--p-ink-700);color:var(--text);font-size:8px;letter-spacing:.02em}
+.team-gold-lead[hidden]{display:none}
+.top-team-red .top-gold{margin-left:0;margin-right:0}
+.top-team-red .top-stat,.top-team-red .top-gold{flex-direction:row-reverse}
+.gold-icon{width:22px;height:22px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 1px 2px oklch(0.10 0.02 285 / 0.55))}
+.top-gold strong{font:600 27px/1 var(--font-number);white-space:nowrap}
+.game-center{position:relative;display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:0 6px;background:oklch(0.15 0.018 285 / 1);border-inline:1px solid var(--line)}
+.game-center::after{content:'';position:absolute;bottom:0;left:calc(50% - 29px);width:58px;height:2px;background:var(--accent)}
+.game-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.center-kills{font:600 42px/1 var(--font-number);text-align:center;letter-spacing:-.08em}
+.center-kills-blue{color:var(--p-blue-300)}
+.center-kills-red{color:var(--p-red-300)}
+.series-format{margin-bottom:4px;color:var(--accent);font:700 17px/1 var(--font-ui);letter-spacing:.12em}
+.live-caption{color:var(--text-muted);font-size:13px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+#game-time{margin-top:2px;font:600 22px/1 var(--font-number);letter-spacing:-.06em}
+.game-patch{margin-top:4px;padding:1px 7px;border:1px solid var(--accent);color:var(--accent);font:600 9px/1.4 var(--font-number);letter-spacing:.06em;white-space:nowrap}
+
+.objective-ribbon{position:absolute;z-index:19;left:408px;top:94px;width:1104px;height:26px;display:grid;grid-template-columns:1fr 238px 1fr;pointer-events:none}
+/* Barra del buff de objetivo: vive en el hueco central de la banda, pegada al
+   lado del equipo que lo consiguió (azul a la izquierda, rojo a la derecha).
+   Queda fuera de las barras de vida/maná y junto al marcador de bajas. */
+.objective-ribbon-center{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center;min-width:0}
+.buff-bar[hidden]{display:none}
+.buff-bar{
+  display:flex;align-items:center;gap:4px;height:20px;min-width:0;padding:0 5px;
+  background:oklch(0.14 0.020 285 / 0.92);border:1px solid transparent;border-radius:2px;
+}
+/* Columnas fijas: si un equipo no tiene buff, el otro no se corre de sitio. */
+.buff-bar-blue{grid-column:1;justify-self:start;max-width:100%}
+.buff-bar-red{grid-column:2;justify-self:end;max-width:100%}
+.buff-bar[data-kind='baron']{border-color:oklch(0.70 0.190 305 / 0.72);box-shadow:0 0 9px -2px oklch(0.70 0.190 305 / 0.75)}
+.buff-bar[data-kind='elder']{border-color:oklch(0.83 0.115 225 / 0.72);box-shadow:0 0 9px -2px oklch(0.83 0.115 225 / 0.75)}
+.buff-icon{width:14px;height:14px;flex:0 0 auto;object-fit:contain}
+.buff-bar[data-kind='baron'] .buff-icon{filter:drop-shadow(0 0 3px oklch(0.70 0.190 305 / 0.9))}
+.buff-bar[data-kind='elder'] .buff-icon{filter:drop-shadow(0 0 3px oklch(0.83 0.115 225 / 0.9))}
+.buff-track{position:relative;flex:1 1 auto;min-width:34px;height:6px;overflow:hidden;background:oklch(0.10 0.015 285);border:1px solid oklch(1 0 0 / 0.10)}
+.buff-track > i{position:absolute;inset:0;transform-origin:left center;transition:transform 240ms linear}
+.buff-bar[data-kind='baron'] .buff-track > i{background:linear-gradient(90deg,var(--buff-baron),var(--buff-baron-light))}
+.buff-bar[data-kind='elder'] .buff-track > i{background:linear-gradient(90deg,var(--buff-elder),var(--buff-elder-light))}
+.buff-time{flex:0 0 auto;font:800 12px/1 var(--font-number);letter-spacing:.02em}
+.buff-bar[data-kind='baron'] .buff-time{color:var(--buff-baron-light)}
+.buff-bar[data-kind='elder'] .buff-time{color:var(--buff-elder-light)}
+.team-objective-tray{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:1px 18px 0;background:oklch(0.15 0.018 285 / 1);border:1px solid oklch(0.36 0.025 285 / 0.70);border-top:0}
+.team-objective-tray.blue{border-left:2px solid var(--team-blue);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.team-objective-tray.red{flex-direction:row-reverse;justify-content:flex-start;border-right:2px solid var(--team-red);clip-path:polygon(0 0,100% 0,100% 100%,10px 100%)}
+.dragon-history{display:flex;align-items:center;gap:3px;min-width:0}
+.team-objective-tray.red .dragon-history{flex-direction:row-reverse}
+.dragon-history img{width:24px;height:24px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 1px 2px oklch(0.10 0.02 285 / 0.65))}
+.dragon-history.dense{gap:2px}
+.dragon-history.dense img{width:19px;height:19px}
+.objective-counter{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.team-objective-tray.red .objective-counter{flex-direction:row-reverse}
+.objective-counter img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 2px oklch(0.10 0.02 285 / 0.65))}
+.objective-counter strong{font:600 13px/1 var(--font-number);margin-top:5px}
+
+/* Panel de diagnóstico de las fichas (?debug=1). Va en el centro de la
+   pantalla, que en partida está vacío, y no se muestra nunca sin ese parámetro. */
+.card-debug{
+  position:absolute;z-index:40;left:50%;top:120px;transform:translateX(-50%);
+  padding:12px 16px;background:oklch(0.12 0.02 285 / 0.92);border:1px solid var(--accent);
+  color:var(--text);font:500 11px/1.6 var(--font-number);white-space:pre;
+  letter-spacing:.01em;pointer-events:none;
+}
+
+/* Una esquina cada uno: vacuarvas arriba a la izquierda, dragón arriba a la
+   derecha. Dentro de cada recuadro, el contador a la izquierda y el icono a la
+   derecha. */
+.objectives{
+  position:absolute;z-index:15;left:16px;right:16px;top:14px;width:auto;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  pointer-events:none;
+}
+/* El ancho se ajusta al contenido real: icono 26 + hueco 9 + el texto más
+   largo («07:40» = 55 px) + 20 de relleno + 2 de borde = 112 px. Antes medía
+   146 px y sobraban casi 35 px vacíos a un lado. */
+.objective{
+  position:relative;width:112px;height:38px;
+  /* El orden de cada recuadro lo pone el marcado, sin trucos:
+       vacuarvas (izquierda):  icono  →  tiempo
+       dragón (derecha):       tiempo →  icono
+     Así cada uno mira hacia su esquina. */
+  display:flex;align-items:center;justify-content:space-between;
+  gap:9px;padding:5px 10px;background:var(--panel-soft);border:1px solid var(--line);
+  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+/* El de la derecha se inclina hacia el otro lado, para que mire hacia fuera. */
+.objective-dragon{clip-path:polygon(8px 0,100% 0,100% 100%,0 100%)}
+.objective-icon{width:26px;height:26px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 1px 2px oklch(0.10 0.02 285 / 0.55))}
+.objective-copy{display:flex;flex-direction:column}
+.objective-copy strong{font:600 18px/1 var(--font-number);white-space:nowrap}
+
+.connection{position:absolute;z-index:25;right:22px;top:62px;padding:7px 12px;background:var(--panel-bg);border:1px solid var(--accent);color:var(--accent);font:600 11px/1 var(--font-number);letter-spacing:.10em;transition:opacity 180ms ease-out}
+.connection.connected{opacity:0;pointer-events:none}
+.connection.error{color:var(--p-red-300);border-color:var(--p-red-300)}
+.demo-badge{position:absolute;z-index:25;right:22px;top:62px;padding:7px 12px;background:var(--panel-bg);border:1px solid var(--accent);color:var(--accent);font:600 11px/1 var(--font-number);letter-spacing:.08em}
+[hidden]{display:none!important}
+
+.scoreboard{
+  position:absolute;z-index:18;left:523px;bottom:0;width:874px;height:262px;
+  background:var(--panel-bg);border:1px solid var(--line);border-bottom:0;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);
+  filter:drop-shadow(0 -4px 8px oklch(0.10 0.02 285 / 0.30));
+}
+.teams-grid{position:relative;display:grid;grid-template-columns:1fr 56px 1fr;height:260px}
+.gold-matchups{display:flex;flex-direction:column;background:oklch(0.15 0.018 285 / 1);border-inline:1px solid var(--line)}
+.matchup-row{height:52px;display:flex;align-items:center;justify-content:center;padding:0 4px;border-bottom:1px solid oklch(0.36 0.025 285 / 0.56)}
+.lane-difference{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.lane-difference small{color:var(--text-muted);font:500 8px/1 var(--font-number);letter-spacing:.04em}
+.lane-difference strong{font:600 11px/1 var(--font-number);white-space:nowrap}
+.lane-difference strong.estimated{font-size:10px}
+.lane-difference strong.advantage-blue{color:var(--p-blue-300)}
+.lane-difference strong.advantage-red{color:var(--p-red-300)}
+.team-players{display:flex;flex-direction:column;min-width:0}
+.player-row{height:52px;display:grid;grid-template-columns:24px 24px 40px minmax(60px,1fr) 24px 60px 174px;grid-template-areas:'spells runes champion info quest stats items';align-items:center;gap:2px;padding:0 4px;border-bottom:1px solid oklch(0.36 0.025 285 / 0.56);background:oklch(0.19 0.020 285 / 1)}
+.player-row:nth-child(even){background:oklch(0.22 0.021 285 / 1)}
+.team-blue .player-row{grid-template-columns:174px 60px 24px minmax(60px,1fr) 40px 24px 24px;grid-template-areas:'items stats quest info champion runes spells';box-shadow:inset 1px 0 var(--team-blue)}
+.team-red .player-row{box-shadow:inset -1px 0 var(--team-red)}
+/* Solo 5v5: se recuperan 16 px por equipo sin reducir los 60 px del nombre. */
+body[data-modo="5v5"] .player-row{grid-template-columns:24px 24px 40px minmax(60px,1fr) 20px 52px 174px;padding:0 2px}
+body[data-modo="5v5"] .team-blue .player-row{grid-template-columns:174px 52px 20px minmax(60px,1fr) 40px 24px 24px}
+.player-row.dead> *:not(.champion-wrap){opacity:.55;filter:grayscale(.5)}
+.player-row.dead .champion-icon,.player-row.dead .asset-fallback.champion-icon{opacity:.55;filter:grayscale(1) brightness(.85)}
+.player-row.dead .champion-level{opacity:.7}
+/* Contador de reaparición: colgado del borde inferior del icono del campeón.
+   Abajo no hay nada del HUD, así que nunca tapa el KDA ni el CS; el nivel se
+   corre a la derecha para dejarle el centro libre. */
+.respawn-timer{
+  position:absolute;z-index:4;left:-2px;bottom:-6px;
+  min-width:22px;height:15px;display:grid;place-items:center;padding:0 3px;
+  background:oklch(0.13 0.02 285 / 0.97);border:1px solid var(--p-red-300);
+  color:oklch(0.95 0.10 25);font:700 11px/1 var(--font-number);letter-spacing:.02em;
+  box-shadow:0 0 0 1px oklch(0.09 0.015 285 / 0.9),0 0 8px oklch(0.55 0.17 25 / .45);
+}
+.player-row.dead .champion-level{right:-4px;bottom:-3px}
+.icon-stack{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.spell-stack{grid-area:spells}
+.rune-stack{grid-area:runes}
+.spell-icon,.rune-icon{position:relative;width:22px;height:22px;flex:0 0 auto;overflow:hidden;border:1px solid oklch(0.80 0.018 285 / 0.35);background:var(--p-ink-950)}
+.spell-icon img,.rune-icon img{width:100%;height:100%;object-fit:cover}
+.rune-icon,.rune-icon img{border-radius:50%}
+.cooldown{position:absolute;inset:-1px;display:grid;place-items:center;background:oklch(0.15 0.018 285 / 0.84);color:var(--text);font:600 10px/1 var(--font-number)}
+.spell-icon.on-cooldown>img{filter:grayscale(1) brightness(.48)}
+.spell-icon.on-cooldown.native-cooldown>img{filter:none;image-rendering:auto}
+.cooldown.unknown{background:oklch(0.10 0.015 285 / 0.58)}
+.champion-wrap{position:relative;grid-area:champion;width:40px;height:40px}
+.champion-icon{width:40px;height:40px;object-fit:cover;border:1px solid var(--line);background:var(--p-ink-700)}
+.champion-level{position:absolute;right:-4px;bottom:-3px;min-width:18px;height:17px;display:grid;place-items:center;padding:0 2px;background:var(--p-ink-950);border:1px solid var(--text-muted);font:600 11px/1 var(--font-number)}
+/* Buff de objetivo en la tabla: un anillo alrededor del retrato, con un halo
+   suave. Va en ::after para no tocar la imagen ni el contador de reaparición. */
+.champion-wrap.buff-baron::after,
+.champion-wrap.buff-elder::after{
+  content:'';position:absolute;inset:-2px;border-radius:5px;pointer-events:none;z-index:3;
+}
+.champion-wrap.buff-baron::after{
+  box-shadow:0 0 0 2px var(--buff-baron),0 0 7px 2px oklch(0.70 0.190 305 / 0.62),
+             inset 0 0 6px oklch(0.70 0.190 305 / 0.35);
+}
+.champion-wrap.buff-elder::after{
+  box-shadow:0 0 0 2px var(--buff-elder),0 0 7px 2px oklch(0.83 0.115 225 / 0.60),
+             inset 0 0 6px oklch(0.83 0.115 225 / 0.32);
+}
+.player-info{grid-area:info;min-width:0;display:flex;flex-direction:column;gap:1px}
+.team-blue .player-info{text-align:right}
+.team-blue .resource-bars{margin-left:auto}
+.team-blue .bar > span{transform-origin:right center}
+.player-name{overflow:hidden;text-overflow:clip;white-space:nowrap;font-size:19px;font-weight:700;line-height:1;letter-spacing:.015em}
+.champion-name{display:none}
+.resource-bars{display:flex;flex-direction:column;gap:1px;width:100%;max-width:130px;padding-bottom:2px}
+.bar{height:4px;overflow:hidden;background:var(--p-ink-700)}
+.bar > span{display:block;height:100%;transform-origin:left center;transition:transform 260ms linear}
+.bar-health > span{background:var(--p-green-400)}
+.bar-resource > span{background:var(--p-blue-300)}
+/* Experiencia: más delgada que las otras dos y en violeta, para no confundirla
+   con la vida ni con el maná. */
+.bar-xp{height:3px;background:oklch(0.30 0.030 300 / 0.75)}
+.bar-xp > span{background:linear-gradient(90deg,oklch(0.62 0.19 305),oklch(0.78 0.15 315))}
+.bar-xp.is-full > span{background:linear-gradient(90deg,var(--accent),oklch(0.90 0.12 100))}
+.player-stats{grid-area:stats;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
+.kda{font:600 12px/1 var(--font-number);text-align:center;white-space:nowrap}
+.cs{color:var(--text-muted);font:500 13px/1 var(--font-number);text-align:center}
+.player-quest{grid-area:quest;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.player-quest[hidden]{display:none}
+.quest-slot{position:relative;width:18px;height:18px;display:grid;place-items:center}
+.quest-icon{width:16px;height:16px;object-fit:contain;opacity:.58;filter:saturate(.45)}
+.quest-count{position:absolute;right:-3px;bottom:-3px;padding:0 2px;background:var(--p-ink-950);font:600 9px/1.2 var(--font-number);color:var(--text)}
+.player-quest.done .quest-icon{opacity:1;filter:none}
+.quest-letter{width:16px;height:16px;display:grid;place-items:center;border:1px solid oklch(0.36 0.025 285 / 0.90);color:var(--text-muted);font:700 9px/1 var(--font-number)}
+.quest-letter[hidden]{display:none}
+.player-quest.done .quest-letter{background:var(--p-gold-400);border-color:var(--p-gold-400);color:var(--p-ink-950)}
+.quest-track{position:relative;width:16px;height:3px;background:var(--p-ink-700)}
+.quest-track > span{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--p-gold-400)}
+.player-quest.done .quest-track{display:none}
+.player-quest.no-progress .quest-track{display:none}
+.quest-check{color:var(--p-gold-400);font:700 12px/1 var(--font-ui);letter-spacing:0;line-height:3px}
+.player-quest:not(.done) .quest-check{display:none}
+.items{grid-area:items;display:grid;grid-template-columns:repeat(7,24px);gap:1px;justify-content:end}
+.team-blue .items{justify-content:start}
+.item-slot{position:relative;width:24px;height:24px;background:oklch(0.15 0.018 285 / 0.90);border:1px solid oklch(0.36 0.025 285 / 0.72)}
+.item-slot img{width:100%;height:100%;object-fit:cover}
+.item-count{position:absolute;right:0;bottom:0;padding:0 2px;background:var(--p-ink-950);font:600 10px/1.2 var(--font-number)}
+.vision-score{position:absolute;z-index:2;right:0;top:0;min-width:16px;padding:1px 2px;background:oklch(0.12 0.020 285 / 0.94);color:var(--accent);font:600 10px/1.1 var(--font-number);text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
+.item-slot.trinket{border-color:rgb(var(--accent-rgb) / 55%)}
+.asset-fallback{display:grid;place-items:center;width:100%;height:100%;color:var(--text-muted);font-size:14px;font-weight:700}
+
+.sponsor{position:absolute;z-index:19;left:0;bottom:0;width:300px;height:120px;background:#000}
+
+.voidgrub-alert{
+  position:absolute;z-index:30;left:10px;top:156px;width:165px;height:163px;overflow:hidden;pointer-events:none;
+  background:linear-gradient(135deg,oklch(0.24 0.045 295 / 0.96),oklch(0.16 0.025 285 / 0.88));
+  border:1px solid oklch(0.70 0.10 295 / 0.72);
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
+  filter:drop-shadow(4px 4px 6px oklch(0.10 0.02 285 / 0.45));
+}
+.voidgrub-alert::before{content:'';position:absolute;z-index:2;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,oklch(0.76 0.15 310),rgb(var(--accent-rgb) / 35%),transparent)}
+.voidgrub-models{position:absolute;left:0;top:0;width:100%;height:135px}
+.voidgrub-models canvas{display:block;width:100%;height:100%}
+.voidgrub-caption{position:absolute;left:0;bottom:0;width:100%;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:oklch(0.12 0.025 285 / 0.88);border-top:1px solid oklch(0.70 0.10 295 / 0.45)}
+.voidgrub-caption strong{font-size:13px;line-height:1;letter-spacing:.06em}
+.voidgrub-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em}
+.voidgrub-alert.is-entering{animation:voidgrub-enter 560ms cubic-bezier(.18,.82,.24,1) both}
+.voidgrub-alert.is-leaving{animation:voidgrub-leave 420ms cubic-bezier(.65,0,.85,.3) both}
+@keyframes voidgrub-enter{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
+@keyframes voidgrub-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+
+.baron-alert{
+  position:absolute;z-index:30;left:10px;top:156px;width:200px;height:163px;overflow:hidden;pointer-events:none;
+  background:linear-gradient(135deg,oklch(0.25 0.070 305 / 0.96),oklch(0.16 0.030 285 / 0.88));
+  border:1px solid oklch(0.72 0.13 305 / 0.74);
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
+  filter:drop-shadow(4px 4px 6px oklch(0.10 0.02 285 / 0.45));
+}
+.baron-alert::before{content:'';position:absolute;z-index:2;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,oklch(0.76 0.16 310),rgb(var(--accent-rgb) / 48%),transparent)}
+.baron-models{position:absolute;left:0;top:0;width:100%;height:135px}
+.baron-models canvas{display:block;width:100%;height:100%}
+.baron-caption{position:absolute;left:0;bottom:0;width:100%;height:28px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;background:oklch(0.12 0.025 285 / 0.88);border-top:1px solid oklch(0.72 0.13 305 / 0.48)}
+.baron-caption strong{font-size:13px;line-height:1;letter-spacing:.06em;white-space:nowrap}
+.baron-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap}
+.baron-alert.is-entering{animation:baron-enter 560ms cubic-bezier(.18,.82,.24,1) both}
+.baron-alert.is-leaving{animation:baron-leave 420ms cubic-bezier(.65,0,.85,.3) both}
+@keyframes baron-enter{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
+@keyframes baron-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+
+.herald-alert{
+  position:absolute;z-index:30;left:10px;top:156px;width:200px;height:163px;overflow:hidden;pointer-events:none;
+  background:linear-gradient(135deg,oklch(0.25 0.065 295 / 0.96),oklch(0.16 0.030 285 / 0.88));
+  border:1px solid oklch(0.74 0.12 295 / 0.74);
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
+  filter:drop-shadow(4px 4px 6px oklch(0.10 0.02 285 / 0.45));
+}
+.herald-alert::before{content:'';position:absolute;z-index:2;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,oklch(0.78 0.14 310),rgb(var(--accent-rgb) / 48%),transparent)}
+.herald-models{position:absolute;left:0;top:0;width:100%;height:135px}
+.herald-models canvas{display:block;width:100%;height:100%}
+.herald-caption{position:absolute;left:0;bottom:0;width:100%;height:28px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;background:oklch(0.12 0.025 285 / 0.88);border-top:1px solid oklch(0.74 0.12 295 / 0.48)}
+.herald-caption strong{font-size:13px;line-height:1;letter-spacing:.06em;white-space:nowrap}
+.herald-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap}
+.herald-alert.is-entering{animation:herald-enter 560ms cubic-bezier(.18,.82,.24,1) both}
+.herald-alert.is-leaving{animation:herald-leave 420ms cubic-bezier(.65,0,.85,.3) both}
+@keyframes herald-enter{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
+@keyframes herald-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+
+.dragon-alert{
+  position:absolute;z-index:30;right:10px;top:156px;width:200px;height:163px;overflow:hidden;pointer-events:none;
+  background:linear-gradient(225deg,oklch(0.25 0.045 245 / 0.96),oklch(0.16 0.025 285 / 0.88));
+  border:1px solid rgb(var(--p-blue-300-rgb) / 72%);
+  clip-path:polygon(11px 0,100% 0,100% 100%,0 100%,0 11px);
+  filter:drop-shadow(-4px 4px 6px oklch(0.10 0.02 285 / 0.45));
+}
+.dragon-alert::before{content:'';position:absolute;z-index:2;right:0;top:0;width:100%;height:2px;background:linear-gradient(270deg,var(--p-blue-300),rgb(var(--accent-rgb) / 30%),transparent)}
+.dragon-models{position:absolute;left:0;top:0;width:100%;height:135px}
+.dragon-models canvas{display:block;width:100%;height:100%}
+.dragon-caption{position:absolute;left:0;bottom:0;width:100%;height:28px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;background:oklch(0.12 0.025 285 / 0.88);border-top:1px solid rgb(var(--p-blue-300-rgb) / 45%)}
+.dragon-caption strong{font-size:13px;line-height:1;letter-spacing:.05em;white-space:nowrap}
+.dragon-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap}
+.dragon-alert.is-entering{animation:dragon-enter 560ms cubic-bezier(.18,.82,.24,1) both}
+.dragon-alert.is-leaving{animation:dragon-leave 420ms cubic-bezier(.65,0,.85,.3) both}
+@keyframes dragon-enter{from{opacity:0;transform:translateX(104%)}to{opacity:1;transform:translateX(0)}}
+@keyframes dragon-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(104%)}}
+
+.voidgrub-alert[data-team="blue"],.baron-alert[data-team="blue"],.herald-alert[data-team="blue"],.dragon-alert[data-team="blue"]{--alert-team-color:var(--p-blue-300);--alert-team-bg:rgb(var(--team-blue-rgb) / 16%)}
+.voidgrub-alert[data-team="red"],.baron-alert[data-team="red"],.herald-alert[data-team="red"],.dragon-alert[data-team="red"]{--alert-team-color:var(--p-red-300);--alert-team-bg:rgb(var(--team-red-rgb) / 16%)}
+.voidgrub-alert[data-team] .alert-label,.baron-alert[data-team] .alert-label,.herald-alert[data-team] .alert-label,.dragon-alert[data-team] .alert-label{display:none}
+.voidgrub-alert[data-team] .voidgrub-caption,.baron-alert[data-team] .baron-caption,.herald-alert[data-team] .herald-caption,.dragon-alert[data-team] .dragon-caption{border-top-color:var(--alert-team-color)}
+.alert-team{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:3px 5px;border:1px solid var(--alert-team-color);background:var(--alert-team-bg);color:var(--alert-team-color);font:800 9px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap;box-shadow:inset 0 -1px var(--alert-team-color)}
+.alert-team[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ------------------------------------------------------------------
+   Teamfight
+   Cuando el servidor detecta 4 contra 4 o más, el marcador de abajo baja
+   y en su lugar aparece una tira con los jugadores que están en la pelea.
+   Los recuadros entran de uno en uno desde las orillas hacia el centro y
+   suben; al terminar, salen en espejo hacia su orilla.
+   ------------------------------------------------------------------ */
+.scoreboard{transition:transform 420ms cubic-bezier(.65,0,.85,.3)}
+.scoreboard.is-out{transform:translateY(104%)}
+
+/* ------------------------------------------------------------------
+   FICHAS DE PRESENTACIÓN DEL INICIO
+   Dos fichas grandes, azul a la izquierda y roja a la derecha, con el arte
+   2D del campeón y el nombre del jugador. Ocupan el sitio de la tabla, que
+   en ese momento no se ve.
+   ------------------------------------------------------------------ */
+.deck-intro{
+  position:absolute;z-index:19;left:50%;bottom:0;
+  /* Mismo ancho y misma altura que la tabla de estadísticas: las orillas de
+     las fichas caen justo sobre las orillas de la tabla (906 px). */
+  width:906px;
+  display:flex;align-items:flex-end;justify-content:center;gap:0;
+  padding:0 0 16px;pointer-events:none;
+  transform:translateX(-50%);
+  opacity:0;
+  transition:opacity 260ms ease;
+}
+/* Primera aparición: el bloque se coloca sin transición y la entrada la hace
+   la propia ficha (ver la animación deck-rise), para que no dé el salto. */
+.deck-intro.is-instant,
+.deck-intro.is-instant .deck-card{transition:none}
+.deck-intro.is-in{opacity:1}
+.deck-intro.is-out{opacity:0;transform:translate(-50%,26px);transition:opacity 380ms ease,transform 420ms cubic-bezier(.65,0,.85,.3)}
+
+.deck-side{position:relative;height:242px;flex:1 1 0;min-width:0}
+
+/* Cada ficha vive apilada en su lado: solo la del rol que toca está activa. */
+.deck-card{
+  position:absolute;inset:0;overflow:hidden;
+  background:oklch(0.14 0.02 285 / 0.94);
+  border:1px solid oklch(0.42 0.03 285 / 0.75);
+  opacity:0;
+  transform:translateY(26px);
+  /* Salida rápida y entrada un poco más lenta: nunca se ven dos fichas
+     mezcladas cuando cambia el rol. */
+  transition:opacity 140ms ease,transform 200ms cubic-bezier(.65,0,.85,.3);
+}
+.deck-card-blue{clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);border-left:3px solid var(--team-blue)}
+.deck-card-red{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px);border-right:3px solid var(--team-red)}
+.deck-card.is-active{
+  opacity:1;transform:translateY(0);
+  transition:opacity 240ms ease 90ms,transform 320ms cubic-bezier(.18,.82,.24,1) 90ms;
+}
+/* Primera aparición: las fichas suben desde abajo, con el mismo tiempo y la
+   misma curva que usan las runas al entrar, pero en vertical en vez de
+   lateral. Solo la primera vez; los cambios de rol siguen con su relevo corto
+   de siempre. */
+.deck-intro.is-rising .deck-card.is-active{
+  animation:deck-rise 560ms cubic-bezier(.18,.82,.24,1) both;
+}
+@keyframes deck-rise{
+  from{opacity:0;transform:translateY(104%)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.deck-art{position:absolute;inset:0;display:block;overflow:hidden}
+.deck-art img{
+  width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;
+  /* La imagen se dibuja cuando ya está descargada: así no hay salto al
+     aparecer la ficha. */
+  opacity:0;transition:opacity 220ms ease;
+}
+.deck-art.is-ready img{opacity:1}
+.deck-card-red .deck-art img{object-position:center 22%}
+
+.deck-foot{
+  position:absolute;left:0;right:0;bottom:0;
+  display:flex;flex-direction:column;gap:3px;
+  padding:46px 18px 13px;
+  background:linear-gradient(180deg,transparent,oklch(0.08 0.015 285 / 0.90) 58%,oklch(0.08 0.015 285 / 0.97));
+}
+.deck-name{
+  font:800 27px/1 var(--font-ui);letter-spacing:.015em;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.deck-champ{
+  font:600 12px/1 var(--font-ui);letter-spacing:.20em;text-transform:uppercase;
+  color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.deck-card-red .deck-foot{text-align:right;align-items:flex-end}
+
+/* El rol que se está presentando, entre las dos fichas. */
+.deck-role{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;width:128px;height:242px;flex:0 0 auto;
+}
+.deck-role-label{
+  position:relative;display:block;
+  font:800 15px/1 var(--font-ui);letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);text-align:center;white-space:nowrap;
+}
+/* Dos filetes finos enmarcan el rol que se presenta. */
+.deck-role-label::before,.deck-role-label::after{
+  content:'';position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgb(var(--accent-rgb) / 55%),transparent);
+}
+.deck-role-label::before{top:-10px}
+.deck-role-label::after{bottom:-10px}
+/* El VS, debajo del rol. */
+.deck-vs{
+  font:900 32px/1 var(--font-ui);font-style:italic;letter-spacing:.10em;
+  color:var(--accent);opacity:1;margin-top:14px;
+  /* Contorno oscuro: se lee igual sobre partida clara que sobre oscura. */
+  text-shadow:0 2px 0 oklch(0.12 0.02 285 / 0.85),0 0 14px rgb(var(--accent-rgb) / 45%);
+}
+
+/* La tira no dibuja ningún fondo: cada campeón va en su propia tarjeta suelta
+   sobre la partida, separadas por unos píxeles. */
+/* La tira ocupa todo el ancho y el logo va en una columna FIJA al centro: su
+   sitio no depende nunca de cuántas fichas haya. Los dos laterales se reparten
+   el resto a partes iguales y las fichas se pegan al logo, así que crecen
+   hacia afuera y lo que cambia de sitio son las fichas, no el logo. */
+.fight-strip{
+  position:absolute;z-index:19;left:0;right:0;bottom:0;
+  display:flex;align-items:flex-end;justify-content:center;gap:12px;
+  padding:0 0 10px;pointer-events:none;
+}
+/* Cada lado mide lo mismo (mitad y mitad del espacio libre) y pega sus fichas
+   al centro: el azul hacia la derecha y el rojo hacia la izquierda. */
+.fight-side{position:relative;display:flex;align-items:flex-end;gap:10px;flex:1 1 0;min-width:0;justify-content:flex-end}
+.fight-side-red{flex-direction:row-reverse;justify-content:flex-end}
+
+/* El logo del torneo: columna fija, siempre en el centro del escenario. */
+.fight-center{
+  align-self:stretch;display:flex;align-items:center;justify-content:center;
+  width:156px;flex:0 0 156px;
+}
+.fight-logo{
+  display:block;max-width:156px;max-height:104px;object-fit:contain;opacity:.92;
+  filter:drop-shadow(0 2px 8px oklch(0.08 0.02 285 / .7));
+}
+
+.fight-card{
+  position:relative;flex:0 0 auto;width:92px;
+  display:flex;flex-direction:column;gap:3px;padding:3px;
+  background:linear-gradient(180deg,oklch(0.24 0.030 285 / .97),oklch(0.15 0.020 285 / .98));
+  border:1px solid oklch(0.34 0.025 285 / .9);
+  box-shadow:0 3px 10px oklch(0.06 0.02 285 / .55);
+  opacity:0;transform:translateY(48px);
+}
+.fight-card-blue{border-top:2px solid var(--p-blue-300)}
+.fight-card-red{border-top:2px solid var(--p-red-300)}
+/* El jugador que cae no se va de la tira: su ficha se queda donde está, en
+   gris y apagada. Nunca lleva contador de reaparición (solo lo tiene la tabla
+   de abajo). Al revivir vuelve sola al color, sin entrar de nuevo. */
+.fight-card.is-dead{
+  filter:grayscale(1) brightness(.58);
+  opacity:.55;
+  transition:filter 260ms ease,opacity 260ms ease;
+}
+.fight-card.is-dead .fight-bars,
+.fight-card.is-dead .fight-spells{opacity:.35}
+.fight-card.is-dead .fight-portrait{background:oklch(0.16 0.01 285 / .95)}
+.fight-card.is-dead .fight-level{border-color:oklch(0.45 0.02 285 / .9);color:var(--text-muted)}
+
+.fight-portrait{position:relative;display:block;width:84px;height:84px;background:oklch(0.12 0.02 285 / .9)}
+.fight-portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.fight-portrait.buff-baron::after,
+.fight-portrait.buff-elder::after{
+  content:'';position:absolute;inset:-2px;border-radius:3px;pointer-events:none;z-index:3;
+}
+.fight-portrait.buff-baron::after{
+  box-shadow:0 0 0 2px var(--buff-baron),0 0 8px 2px oklch(0.70 0.190 305 / 0.60);
+}
+.fight-portrait.buff-elder::after{
+  box-shadow:0 0 0 2px var(--buff-elder),0 0 8px 2px oklch(0.83 0.115 225 / 0.58);
+}
+.fight-portrait .asset-fallback{position:absolute;inset:0;display:grid;place-items:center;font:800 22px/1 var(--font-ui);color:var(--accent)}
+
+.fight-level{
+  position:absolute;left:-1px;bottom:-1px;min-width:20px;padding:1px 4px;
+  background:var(--p-ink-950);border:1px solid var(--accent);
+  font:600 11px/1.2 var(--font-number);text-align:center;color:var(--accent);
+}
+
+.fight-bars{display:flex;flex-direction:column;gap:2px;width:84px}
+.fight-bar{display:block;height:6px;background:oklch(0.12 0.02 285 / .95);border:1px solid oklch(0.30 0.02 285 / .8);overflow:hidden}
+.fight-bar b{display:block;height:100%;width:0%;transition:width 220ms linear}
+.fight-bar-hp b{background:linear-gradient(90deg,oklch(0.66 0.20 145),oklch(0.82 0.18 140))}
+.fight-bar-mp b{background:linear-gradient(90deg,oklch(0.62 0.17 255),oklch(0.80 0.13 240))}
+.fight-bar-hp.is-low b{background:linear-gradient(90deg,oklch(0.52 0.20 25),oklch(0.68 0.18 30))}
+
+.fight-spells{display:flex;justify-content:space-between;gap:3px;width:84px}
+.fight-spell{position:relative;display:block;width:25px;height:25px;background:oklch(0.12 0.02 285 / .95);border:1px solid oklch(0.32 0.02 285 / .9);overflow:hidden}
+.fight-spell img{display:block;width:100%;height:100%;object-fit:cover}
+.fight-spell .asset-fallback{position:absolute;inset:0;display:grid;place-items:center;font:700 9px/1 var(--font-number);color:var(--text-muted)}
+/* La definitiva se distingue con el filo dorado */
+.fight-spell.is-ult{border-color:rgb(var(--accent-rgb) / 75%)}
+/* Definitiva todavía en enfriamiento */
+.fight-spell.is-cool::after{
+  content:'';position:absolute;inset:0;background:oklch(0.10 0.02 285 / .68);
+}
+
+/* El logo entra después de la primera tarjeta y se retira con la salida. */
+.fight-strip.is-in:not(.is-settled) .fight-logo{animation:fight-logo-in 380ms cubic-bezier(.18,.82,.24,1) 110ms both}
+.fight-strip.is-in.is-settled .fight-logo{opacity:.92;transform:none}
+.fight-strip.is-out .fight-logo{animation:fight-logo-out 240ms ease-in both}
+@keyframes fight-logo-in{
+  from{opacity:0;transform:translateY(10px) scale(.94)}
+  to{opacity:.92;transform:none}
+}
+@keyframes fight-logo-out{
+  from{opacity:.92;transform:none}
+  to{opacity:0;transform:translateY(8px) scale(.96)}
+}
+
+/* Entrada: de uno en uno, de la orilla hacia el centro, subiendo. */
+.fight-strip.is-in:not(.is-settled) .fight-card{
+  animation:fight-rise 420ms cubic-bezier(.18,.82,.24,1) both;
+  animation-delay:calc(var(--i) * 70ms);
+}
+.fight-strip.is-in.is-settled .fight-card{opacity:1;transform:none}
+/* Salida en espejo: primero los del centro y al final los de la orilla. */
+.fight-strip.is-out .fight-card{
+  animation:fight-sink 320ms cubic-bezier(.65,0,.85,.3) both;
+  animation-delay:calc((var(--n) - var(--i)) * 45ms);
+}
+/* Altas y bajas dentro de la pelea: la que entra sube desde abajo y la que
+   sale baja y se retira sin mover a las demás. */
+.fight-strip.is-settled .fight-card.is-entering{
+  animation:fight-rise 380ms cubic-bezier(.18,.82,.24,1) both;
+}
+.fight-card.is-leaving{
+  position:absolute;bottom:0;pointer-events:none;
+  animation:fight-sink 300ms cubic-bezier(.65,0,.85,.3) both;
+}
+/* La salida de la tira manda aunque haya tarjetas recién llegadas. */
+.fight-strip.is-out .fight-card.is-entering{animation:fight-sink 320ms cubic-bezier(.65,0,.85,.3) both}
+
+@keyframes fight-rise{
+  from{opacity:0;transform:translateY(48px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fight-sink{
+  from{opacity:1;transform:translateY(0)}
+  to{opacity:0;transform:translateY(48px)}
+}
+
+/* ------------------------------------------------------------------
+   Marco del minimapa
+   El juego no permite apagar su propio marco (no hay opción ni propiedad
+   en la API de replay), así que el overlay dibuja una banda OPACA encima
+   del marco del juego para taparlo, y sobre esa banda va el diseño del HUD:
+   azul a la izquierda, rojo a la derecha y negro en el centro.
+   ------------------------------------------------------------------ */
+/* box-sizing es border-box en todo el HUD, así que se suma la banda al tamaño:
+   el agujero interior queda exactamente del tamaño del minimapa y pegado a la
+   posición configurada, sin taparle ni un píxel al mapa. */
+.minimap-frame{
+  position:absolute;z-index:17;pointer-events:none;
+  right:calc(var(--minimap-right) - var(--minimap-mask));
+  bottom:calc(var(--minimap-bottom) - var(--minimap-mask));
+  width:calc(var(--minimap-size) + 2 * var(--minimap-mask));
+  height:calc(var(--minimap-size) + 2 * var(--minimap-mask));
+  --frame-thick:7px;
+  --frame-ink:oklch(0.20 0.022 285);
+  --frame-void:oklch(0.11 0.012 285 / 0.985);
+  /* la banda opaca: esto es lo que tapa el marco del juego */
+  border:var(--minimap-mask) solid var(--frame-void);
+  filter:drop-shadow(0 3px 7px oklch(0.10 0.02 285 / 0.55));
+}
+/* Diseño encima de la banda: cuatro tiras pegadas al canto del minimapa.
+   Van en el borde INTERIOR de la banda (no en el exterior): el exterior cae
+   fuera del escenario y #stage lo recorta, que es lo que hacía desaparecer el
+   rojo de la derecha y de abajo. */
+.minimap-frame::before{
+  content:'';position:absolute;inset:calc(-1 * var(--frame-thick));
+  background-repeat:no-repeat;
+  background-image:
+    /* arriba: azul a la izquierda, se apaga hacia el centro */
+    linear-gradient(90deg,var(--p-blue-300) 0 14%,var(--p-blue-500) 30%,var(--frame-ink) 62%,var(--frame-ink) 100%),
+    /* abajo: rojo desde la mitad hasta la esquina derecha */
+    linear-gradient(90deg,var(--frame-ink) 0 34%,var(--p-red-500) 58%,var(--p-red-300) 74%,var(--p-red-300) 100%),
+    /* izquierda: azul arriba, se apaga hacia abajo */
+    linear-gradient(180deg,var(--p-blue-300) 0 14%,var(--p-blue-500) 34%,var(--frame-ink) 100%),
+    /* derecha: rojo desde abajo hasta la mitad */
+    linear-gradient(0deg,var(--p-red-300) 0 22%,var(--p-red-500) 40%,var(--frame-ink) 62%,var(--frame-ink) 100%);
+  background-size:
+    100% var(--frame-thick),
+    100% var(--frame-thick),
+    var(--frame-thick) 100%,
+    var(--frame-thick) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right bottom;
+}
+/* ------------------------------------------------------------------
+   Runas del inicio: aparece del segundo 5 al 20 de la partida
+   ------------------------------------------------------------------ */
+.rune-intro{
+  position:absolute;z-index:16;left:0;right:0;top:104px;bottom:280px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:0 24px;pointer-events:none;
+}
+.rune-side{width:282px}
+.rune-panel{
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,oklch(0.17 0.022 285 / 0.95),oklch(0.11 0.015 285 / 0.97));
+  border:1px solid var(--line);
+  filter:drop-shadow(0 4px 10px oklch(0.10 0.02 285 / 0.45));
+}
+.rune-panel-blue{clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.rune-panel-red{clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+
+.rune-panel-title{
+  flex:0 0 46px;display:flex;align-items:center;padding:0 14px;color:var(--accent);
+  font:800 26px/1 var(--font-ui);letter-spacing:.10em;text-transform:uppercase;font-style:italic;
+  border-bottom:1px solid rgb(var(--accent-rgb) / 28%);
+}
+.rune-panel-red .rune-panel-title{text-align:right}
+
+.rune-team-head{
+  flex:0 0 82px;display:flex;align-items:center;gap:14px;padding:0 14px;
+  background:oklch(0.20 0.025 285 / 0.85);border-bottom:1px solid var(--line);min-width:0;
+}
+.rune-panel-red .rune-team-head{flex-direction:row-reverse}
+/* Sin marco: el logo va suelto, como en la referencia. */
+.rune-team-emblem{
+  display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border:0;
+}
+.rune-panel-blue .rune-team-emblem{color:var(--p-blue-300)}
+.rune-panel-red .rune-team-emblem{color:var(--p-red-300)}
+.rune-team-emblem img{width:52px;height:52px;object-fit:contain}
+.rune-team-emblem span{font:800 26px/1 var(--font-ui)}
+.rune-team-name{font:800 25px/1.05 var(--font-ui);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rune-panel-red .rune-team-name{text-align:right;flex:1}
+
+.rune-list{list-style:none;margin:0;padding:10px 14px 12px;display:flex;flex-direction:column;gap:5px}
+.rune-row{display:grid;grid-template-columns:70px 62px 1fr;align-items:center;gap:11px;flex:0 0 80px}
+.rune-panel-red .rune-row{grid-template-columns:1fr 62px 70px}
+.rune-panel-red .rune-row .rune-champ{order:3}
+.rune-panel-red .rune-row .rune-key{order:2}
+.rune-panel-red .rune-row .rune-minors{order:1;justify-content:end}
+
+.rune-champ{position:relative;display:block;width:70px;height:70px;background:oklch(0.12 0.02 285 / 0.9);--rune-accent:var(--accent)}
+.rune-panel-blue .rune-champ{--rune-accent:var(--p-blue-300)}
+.rune-panel-red .rune-champ{--rune-accent:var(--p-red-300)}
+.rune-champ img{display:block;width:100%;height:100%;object-fit:cover}
+.rune-champ::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--rune-accent)}
+.rune-panel-red .rune-champ::before{inset:0 0 0 auto}
+.rune-champ .asset-fallback{position:absolute;inset:0;display:grid;place-items:center;font:800 20px/1 var(--font-ui);color:var(--rune-accent)}
+
+.rune-key{display:block;width:62px;height:62px}
+.rune-key img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 3px oklch(0.10 0.02 285 / 0.6))}
+.rune-key .asset-fallback{display:grid;place-items:center;width:100%;height:100%;color:var(--accent);font:800 20px/1 var(--font-ui)}
+
+.rune-minors{display:grid;grid-template-columns:repeat(3,30px);grid-auto-rows:30px;gap:5px;align-content:center;justify-content:start}
+.rune-minor{display:block;width:30px;height:30px}
+.rune-minor img{display:block;width:100%;height:100%;object-fit:contain;opacity:.92}
+.rune-minor .asset-fallback{display:block;width:100%;height:100%;background:oklch(0.28 0.02 285 / 0.75)}
+/* Entrada y salida iguales a los avisos de objetivos: el panel azul entra por
+   la orilla izquierda y el rojo por la derecha, y salen por donde entraron. */
+.rune-intro.is-entering .rune-side:nth-child(1){animation:rune-enter-left 560ms cubic-bezier(.18,.82,.24,1) both}
+.rune-intro.is-entering .rune-side:nth-child(2){animation:rune-enter-right 560ms cubic-bezier(.18,.82,.24,1) both}
+.rune-intro.is-leaving .rune-side:nth-child(1){animation:rune-leave-left 420ms cubic-bezier(.65,0,.85,.3) both}
+.rune-intro.is-leaving .rune-side:nth-child(2){animation:rune-leave-right 420ms cubic-bezier(.65,0,.85,.3) both}
+@keyframes rune-enter-left{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
+@keyframes rune-leave-left{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+@keyframes rune-enter-right{from{opacity:0;transform:translateX(104%)}to{opacity:1;transform:translateX(0)}}
+@keyframes rune-leave-right{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(104%)}}
+
+
+/* ------------------------------------------------------------------
+   Barra de presentación del inicio
+   Del segundo 0 al 30 —el mismo tramo en el que la tabla se aparta— el
+   marcador y la banda de objetivos se retiran y en su sitio queda esta barra
+   ancha: escudo y nombre de cada equipo, el VS y el logo del torneo en el
+   centro. El fondo deja pasar ~70 % de la imagen del juego.
+   ------------------------------------------------------------------ */
+/* Los dos temporizadores de las esquinas (vacularbas a la izquierda y dragón a
+   la derecha) se van deslizándose hacia fuera y vuelven entrando desde su
+   lateral, cada uno por su orilla. */
+.objective{
+  transition:transform 470ms cubic-bezier(.18,.82,.24,1) 150ms,
+    opacity 260ms ease 150ms,visibility 0s linear 0s;
+}
+.objectives.is-intro-out .objective{
+  opacity:0;visibility:hidden;
+  transition:transform 320ms cubic-bezier(.65,0,.85,.3),opacity 200ms ease,
+    visibility 0s linear 320ms;
+}
+.objectives.is-intro-out .objective-grubs{transform:translateX(-190%)}
+.objectives.is-intro-out .objective-dragon{transform:translateX(190%)}
+
+.topbar,.objective-ribbon,.native-topbar-mask{
+  transition:opacity 260ms ease,transform 300ms cubic-bezier(.65,0,.85,.3),visibility 0s;
+}
+.topbar.is-intro-out,.objective-ribbon.is-intro-out,.native-topbar-mask.is-intro-out{
+  opacity:0;transform:translateY(-104%);visibility:hidden;
+  transition:opacity 200ms ease,transform 240ms cubic-bezier(.65,0,.85,.3),visibility 0s linear 240ms;
+}
+.intro-banner{
+  position:absolute;z-index:21;left:50%;top:0;width:1180px;height:196px;
+  display:grid;grid-template-columns:1fr 300px 1fr;align-items:center;
+  background:transparent;
+  border:0;
+  filter:none;
+  opacity:0;transform:translate(-50%,-16px);pointer-events:none;
+  transition:opacity 300ms ease,transform 420ms cubic-bezier(.18,.82,.24,1);
+}
+.intro-banner::before{content:none}
+.intro-banner.is-in{opacity:1;transform:translate(-50%,0);transition-delay:90ms}
+.intro-banner.is-out{opacity:0;transform:translate(-50%,-18px);transition-delay:0s}
+.intro-banner[hidden]{display:none}
+.intro-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;padding:0 20px}
+/* La banda completa sigue retirada. Cada escudo conserva su propio fondo
+   decorativo, separado del otro y del centro; no se vuelve a tapar el juego. */
+.intro-emblem{
+  position:relative;width:150px;height:150px;display:grid;place-items:center;
+  background:linear-gradient(145deg,oklch(0.22 0.025 285 / 0.96),oklch(0.12 0.015 285 / 0.94));
+  border:1px solid currentColor;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  filter:drop-shadow(0 5px 9px oklch(0.08 0.02 285 / 0.55));
+}
+.intro-emblem::before{content:'';position:absolute;inset:6px;border:1px solid currentColor;opacity:.42;clip-path:inherit;pointer-events:none}
+.intro-side-blue .intro-emblem{color:var(--p-blue-300);background:linear-gradient(145deg,rgb(var(--team-blue-rgb) / 22%),oklch(0.12 0.015 285 / 0.96) 70%)}
+.intro-side-red .intro-emblem{color:var(--p-red-300);background:linear-gradient(145deg,rgb(var(--team-red-rgb) / 22%),oklch(0.12 0.015 285 / 0.96) 70%)}
+.intro-logo{
+  position:relative;z-index:1;width:126px;height:126px;object-fit:contain;
+  filter:drop-shadow(0 4px 12px oklch(0.08 0.02 285 / 0.55));
+}
+.intro-emblem-letter{
+  font:800 84px/1 var(--font-ui);
+  text-shadow:0 4px 12px oklch(0.08 0.02 285 / 0.55);
+}
+.intro-name{
+  max-width:400px;font-size:33px;line-height:1;letter-spacing:.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 2px 8px oklch(0.08 0.02 285 / 0.60);
+}
+.intro-center{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  height:100%;border:0;
+}
+/* El logo del torneo manda en el centro: es bastante mas grande que el VS. */
+.intro-tournament{
+  max-width:210px;max-height:104px;object-fit:contain;
+  filter:drop-shadow(0 3px 10px oklch(0.08 0.02 285 / 0.55));
+}
+.intro-vs{
+  font:800 38px/1 var(--font-ui);letter-spacing:.10em;color:var(--text-muted);
+  transform:skewX(-8deg);text-shadow:0 2px 8px oklch(0.08 0.02 285 / 0.55);
+}
+
+/* ------------------------------------------------------------------
+   Cámaras de los jugadores
+   La tabla ocupa de x=507 a x=1413 y arranca en y=818. A su izquierda queda
+   libre de 300 (donde acaba el patrocinador) a 507, y a su derecha de 1413 a
+   1661 (donde empieza el minimapa). Las dos cajas miden lo mismo que la tabla
+   de alto (262 px) y van pegadas a su borde, sin tapar ni al patrocinador ni
+   al minimapa.
+   ------------------------------------------------------------------ */
+.camaras{position:absolute;z-index:17;inset:0;pointer-events:none}
+.camaras[hidden]{display:none}
+.camara{
+  position:absolute;bottom:0;width:216px;height:262px;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,oklch(0.21 0.022 285 / .97),oklch(0.13 0.018 285 / .98));
+  border:1px solid var(--line);border-bottom:0;
+  filter:drop-shadow(0 4px 10px oklch(0.10 0.02 285 / .45));
+  opacity:0;transform:translateY(16px);
+  transition:opacity 300ms ease,transform 380ms cubic-bezier(.18,.82,.24,1);
+}
+.camaras.is-on .camara.is-viva{opacity:1;transform:none}
+.camara-izq{left:307px;border-left:3px solid var(--team-blue)}
+.camara-der{left:1397px;border-right:3px solid var(--team-red)}
+.camara-video{position:relative;width:214px;height:196px;background:#0a0e15;overflow:hidden}
+.camara-video iframe{
+  position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;
+  opacity:0;transition:opacity 220ms ease;
+}
+.camara-video iframe.is-on{opacity:1}
+.camara-pie{display:flex;flex-direction:column;justify-content:center;gap:3px;height:64px;padding:6px 9px;border-top:1px solid var(--line)}
+.camara-der .camara-pie{align-items:flex-end;text-align:right}
+.camara-rol{font:800 11px/1 var(--font-ui);letter-spacing:.16em;color:var(--accent)}
+.camara-nombre{width:100%;font:700 18px/1 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camara-estado{
+  align-self:flex-start;font:700 8px/1 var(--font-number);letter-spacing:.08em;padding:2px 5px;
+  color:var(--text-muted);border:1px solid oklch(0.45 0.02 285 / .8);
+}
+.camara-der .camara-estado{align-self:flex-end}
+
+/* ------------------------------------------------------------------
+   Avisos de asesinatos
+   La banda arranca justo encima del marco del minimapa y ocupa su misma
+   columna, de x=1635 a 1937. La fila nueva entra abajo y las anteriores
+   suben, por eso el contenedor se ancla por abajo y crece hacia arriba.
+   Cada fila son dos mitades pegadas: el matador a la izquierda con el
+   color de su equipo y la víctima a la derecha con el suyo. Cuando lo que
+   muere es un monstruo, su mitad va en gris (no es de ningún equipo) y
+   cuando es una torre, la fila lleva solo ese recuadro.
+   ------------------------------------------------------------------ */
+.kill-feed{
+  position:absolute;z-index:18;
+  /* La columna es la del minimapa visible: así la banda no se sale del lienzo
+     por la derecha y los nombres no se cortan contra el borde. */
+  right:var(--minimap-right);
+  bottom:calc(var(--minimap-bottom) + var(--minimap-size) + var(--minimap-mask));
+  width:calc(var(--minimap-size) + 2 * var(--minimap-mask));
+  /* Este recuadro es el que recorta: su borde de abajo no se mueve nunca
+     (está pegado al minimapa), y dentro va la banda que se desliza. Así la
+     fila nueva sale desde abajo sin asomarse por encima del minimapa. */
+  overflow:hidden;
+  pointer-events:none;
+}
+.kill-feed-inner{display:flex;flex-direction:column;gap:4px;width:100%;will-change:transform}
+.kill-feed[hidden]{display:none}
+/* La fila está visible por su cuenta; los movimientos (entrar desde abajo,
+   subir al entrar otra, salir) se hacen por Web Animations desde render.js. */
+.kill-row{
+  display:flex;flex:0 0 auto;height:42px;overflow:hidden;
+  filter:drop-shadow(0 3px 7px oklch(0.08 0.02 285 / .55));
+}
+.kill-row.is-saliendo{opacity:0}
+.kill-half{display:flex;align-items:center;gap:6px;min-width:0;padding:0 8px 0 7px}
+.kill-half[data-team="1"]{
+  background:linear-gradient(90deg,var(--team-blue-dark),oklch(0.23 0.055 255 / .98));
+  box-shadow:inset 3px 0 0 var(--team-blue);
+}
+.kill-half[data-team="2"]{
+  background:linear-gradient(90deg,var(--team-red-dark),oklch(0.23 0.065 22 / .98));
+  box-shadow:inset 3px 0 0 var(--team-red);
+}
+.kill-half[data-team="0"]{
+  background:linear-gradient(90deg,oklch(0.36 0.020 285 / .98),oklch(0.22 0.018 285 / .98));
+  box-shadow:inset 3px 0 0 oklch(0.62 0.020 285);
+}
+.kill-killer{flex:1 1 58%;padding-left:9px}
+.kill-victim{flex:1 1 42%;opacity:.94}
+/* Fila con un nombre largo: las dos mitades se reparten por lo que piden los
+   nombres, en vez de recortarlos. Solo pasa cuando hace falta. */
+.kill-row.ancha .kill-killer,
+.kill-row.ancha .kill-victim{flex:1 1 auto}
+/* Fila con un solo recuadro (torres): ocupa todo el ancho. */
+.kill-row.sola .kill-victim{flex:1 1 100%;opacity:1}
+.kill-icon-wrap{position:relative;flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;overflow:hidden;border:1px solid oklch(0.96 0.010 95 / .30)}
+.kill-icon{width:100%;height:100%;object-fit:cover}
+.kill-half[data-tipo="monstruo"] .kill-icon,
+.kill-half[data-tipo="torre"] .kill-icon{object-fit:contain;padding:2px}
+.kill-icon-wrap .asset-fallback{font:800 15px/1 var(--font-ui);color:var(--text)}
+.kill-name{
+  min-width:0;overflow:hidden;white-space:nowrap;
+  font:700 15px/1 var(--font-ui);letter-spacing:.03em;color:var(--text);
+  text-shadow:0 1px 4px oklch(0.08 0.02 285 / .75);
+}
+.kill-victim .kill-name{font-weight:600;color:var(--text-muted)}
+.kill-half[data-tipo="monstruo"] .kill-name,
+.kill-half[data-tipo="torre"] .kill-name{font-weight:700;color:var(--text)}
+
+/* ------------------------------------------------------------------
+   Cartel de asesinato múltiple
+   Icono arriba y texto abajo, centrado y debajo de la barra de arriba
+   (la barra mide 94 px). El cartel EMPIEZA en 118 px y todo lo que crece
+   o late lo hace hacia abajo (origen de la transformación arriba), así
+   que nunca se monta sobre la barra. Solo sale de triple en adelante.
+   ------------------------------------------------------------------ */
+.multikill{
+  position:absolute;z-index:19;left:50%;top:118px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  pointer-events:none;
+  transform:translateX(-50%) scale(.86);transform-origin:50% 0;
+  opacity:0;visibility:hidden;
+  transition:opacity 200ms ease,transform 400ms cubic-bezier(.16,.84,.28,1),visibility 0s linear 400ms;
+}
+.multikill[hidden]{display:none}
+.multikill.is-on{
+  opacity:1;visibility:visible;transform:translateX(-50%) scale(1);
+  transition:opacity 200ms ease,transform 420ms cubic-bezier(.16,.84,.28,1),visibility 0s;
+}
+.multikill-burst{
+  position:absolute;left:50%;top:0;width:720px;height:360px;
+  transform:translateX(-50%);z-index:-1;opacity:0;pointer-events:none;
+  transition:opacity 320ms ease;
+}
+.multikill-burst::before,
+.multikill-burst::after{content:'';position:absolute;inset:-14%}
+.multikill-burst::before{
+  background:repeating-conic-gradient(from 0deg at 50% 50%,
+    rgb(var(--accent-rgb) / 30%) 0deg 1.5deg, transparent 1.5deg 8deg);
+  animation:multikill-rayos 17s linear infinite;
+}
+.multikill-burst::after{
+  background:repeating-conic-gradient(from 22deg at 50% 50%,
+    rgb(var(--accent-rgb) / 22%) 0deg 4deg, transparent 4deg 30deg);
+  animation:multikill-rayos-inverso 26s linear infinite;
+}
+.multikill-ring{
+  position:relative;display:grid;place-items:center;flex:0 0 auto;
+  border-radius:50%;overflow:hidden;
+  background:oklch(0.14 0.02 285 / .92);border:3px solid var(--accent);
+  box-shadow:0 7px 20px oklch(0.06 0.02 285 / .65);
+}
+.multikill-icon{width:100%;height:100%;object-fit:cover}
+.multikill-title{
+  position:relative;
+  font:800 32px/1 var(--font-ui);letter-spacing:.15em;text-transform:uppercase;
+  color:var(--text);
+  text-shadow:0 0 16px oklch(0.05 0.02 285 / .95),0 4px 14px oklch(0.05 0.02 285 / .9);
+}
+.multikill[data-nivel="3"] .multikill-ring{width:86px;height:86px}
+.multikill[data-nivel="3"] .multikill-title{font-size:32px}
+.multikill[data-nivel="4"] .multikill-ring{width:104px;height:104px;border-width:4px}
+.multikill[data-nivel="4"] .multikill-title{font-size:42px;letter-spacing:.17em}
+
+/* Penta: el momento grande. Rayos girando detrás, aro dorado que respira,
+   letra en degradado de oro con brillo y todo latiendo hacia abajo. */
+.multikill[data-nivel="5"]{gap:14px}
+.multikill[data-nivel="5"]{--burst-x:50%}
+.multikill[data-nivel="5"] .multikill-burst{
+  opacity:1;width:860px;height:430px;
+  background:radial-gradient(46% 40% at 50% 22%,rgb(var(--accent-rgb) / 42%),transparent 72%);
+  -webkit-mask-image:radial-gradient(56% 58% at 50% 22%,#000 5%,transparent 74%);
+  mask-image:radial-gradient(56% 58% at 50% 22%,#000 5%,transparent 74%);
+}
+.multikill[data-nivel="5"].is-on .multikill-burst{animation:multikill-destello 1000ms ease-out 1 both}
+.multikill[data-nivel="5"] .multikill-ring{
+  width:138px;height:138px;border-width:5px;
+  /* Todo el resplandor va desplazado hacia abajo: así el cartel nunca
+     se monta sobre la barra de arriba. */
+  box-shadow:
+    0 0 0 8px rgb(var(--accent-rgb) / 20%),
+    0 16px 32px rgb(var(--accent-rgb) / 40%),
+    0 9px 26px oklch(0.06 0.02 285 / .70);
+  animation:multikill-latido 1100ms ease-in-out infinite alternate;
+}
+.multikill[data-nivel="5"] .multikill-ring::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(60% 60% at 50% 30%,rgb(var(--accent-rgb) / 35%),transparent 70%);
+  animation:multikill-brillo-aro 1500ms ease-in-out infinite alternate;
+}
+.multikill[data-nivel="5"] .multikill-title{
+  font-size:68px;letter-spacing:.08em;
+  background:linear-gradient(180deg,var(--accent),var(--accent) 46%,oklch(0.74 0.150 68));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 var(--accent-dark)) drop-shadow(0 0 24px rgb(var(--accent-rgb) / 55%));
+  text-shadow:none;
+  animation:multikill-brillo 1400ms ease-in-out infinite alternate;
+}
+@keyframes multikill-latido{
+  from{transform:scale(1)}
+  to{transform:scale(1.045)}
+}
+@keyframes multikill-brillo{
+  from{filter:drop-shadow(0 3px 0 var(--accent-dark)) drop-shadow(0 0 18px rgb(var(--accent-rgb) / 40%))}
+  to{filter:drop-shadow(0 3px 0 var(--accent-dark)) drop-shadow(0 0 34px rgb(var(--accent-rgb) / 80%))}
+}
+@keyframes multikill-rayos{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+@keyframes multikill-rayos-inverso{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(-360deg)}
+}
+@keyframes multikill-brillo-aro{
+  from{opacity:.25}
+  to{opacity:.80}
+}
+@keyframes multikill-destello{
+  0%{filter:brightness(2.1) saturate(1.35)}
+  55%{filter:brightness(1.25) saturate(1.15)}
+  100%{filter:none}
+}
+
+/* ==================================================================
+   MODO 1 VS 1  (r82)
+   Todo lo de aquí abajo solo actúa cuando el cuerpo lleva
+   data-modo="1v1", que lo pone render.js según lo que diga el panel.
+   El 5 vs 5 no se toca: sin ese atributo, todas estas reglas no existen.
+   ================================================================== */
+
+/* La barra de arriba gana una segunda fila para las tres reglas. */
+body[data-modo="1v1"] .topbar{
+  /* Más angosta que la del 5 vs 5: con nombre y CS por lado, la de 926 dejaba
+     un hueco muerto enorme entre los dos datos. Sigue centrada. */
+  left:580px;
+  width:760px;
+  height:132px;
+  grid-template-rows:94px 38px;
+  align-content:start;
+}
+
+/* En el 1 vs 1 la barra solo lleva el nombre y el CS de cada uno. Fuera el
+   oro, las torres, los asesinatos del centro y las victorias de la serie. */
+body[data-modo="1v1"] .top-gold-wrap,
+body[data-modo="1v1"] .top-stat:not(.top-cs),
+body[data-modo="1v1"] .center-kills{display:none!important}
+/* (r93) Los puntos de la serie SÍ se ven en el 1 vs 1: en un BO3 o BO5 son
+   la cuenta de la serie. Antes se ocultaban junto con el oro y las torres. */
+body[data-modo="1v1"] .game-center{grid-template-columns:1fr}
+body[data-modo="1v1"] .top-cs{flex:0 0 auto;padding-inline:8px}
+body[data-modo="1v1"] .top-cs strong{font-size:27px}
+
+/* Sin logos de equipo: el escudo no se dibuja y el nombre del jugador se
+   queda con todo el hueco. */
+body[data-modo="1v1"] .team-emblem{display:none}
+body[data-modo="1v1"] .top-team{gap:6px}
+/* El nombre mira hacia su propio CS, que es lo que tiene al lado, para que no
+   quede hueco entre los dos. */
+body[data-modo="1v1"] .team-identity{flex:1 1 auto;min-width:0;text-align:right}
+body[data-modo="1v1"] .top-team-red .team-identity{text-align:left}
+body[data-modo="1v1"] .team-identity strong{font-size:21px;letter-spacing:.01em}
+
+/* El CS, que se va de la tabla a la barra. */
+body[data-modo="1v1"] .top-cs{display:flex;flex:0 0 74px;gap:4px}
+.top-cs{display:none}
+.cs-tag{color:var(--text-muted);font:700 10px/1 var(--font-number);letter-spacing:.08em}
+.top-cs strong{font-size:23px}
+
+/* Las tres reglas, como segunda fila de la barra. Solo el texto: aquí no se
+   marca cuál se cumplió, eso lo dice el anuncio de victoria. */
+.win-rules{display:none;grid-column:1 / -1;grid-row:2;align-items:center;justify-content:center;gap:26px;
+  background:oklch(0.15 0.018 285 / 0.98);border-top:1px solid var(--line);padding:0 10px}
+body[data-modo="1v1"] .win-rules{display:flex}
+.win-rule{font:700 11px/1 var(--font-ui);letter-spacing:.13em;white-space:nowrap;color:var(--text-muted)}
+
+/* La tabla: un solo piso, la mitad de alta y todo más grande. */
+body[data-modo="1v1"] .scoreboard{
+  /* Se ensancha solo aquí para que las barras de vida y maná quepan grandes:
+     con 906 px la fila no daba más de 100 px de barra. Sigue centrada. */
+  left:420px;
+  width:1080px;
+  height:128px;
+}
+body[data-modo="1v1"] .teams-grid{height:126px}
+body[data-modo="1v1"] .matchup-row{height:126px}
+body[data-modo="1v1"] .lane-difference small{font-size:10px}
+body[data-modo="1v1"] .lane-difference strong{font-size:15px}
+/* Sin wards: aquí no hay nada que vigilar. */
+body[data-modo="1v1"] .vision-score{display:none}
+
+body[data-modo="1v1"] .player-row{
+  height:126px;
+  grid-template-columns:44px 44px 76px minmax(120px,1fr) 126px;
+  grid-template-areas:'spells runes champion info items';
+  gap:2px;
+}
+body[data-modo="1v1"] .team-blue .player-row{
+  grid-template-columns:126px minmax(120px,1fr) 76px 44px 44px;
+  grid-template-areas:'items info champion runes spells';
+}
+/* Aquí no hay misiones de línea. */
+body[data-modo="1v1"] .player-quest{display:none!important}
+/* En el 1 vs 1 la tabla no lleva ni CS ni KDA ni el nombre: eso se va a la barra. */
+body[data-modo="1v1"] .player-stats{display:none}
+body[data-modo="1v1"] .player-name{display:none}
+
+/* Iconos, retrato y barras más grandes. */
+body[data-modo="1v1"] .icon-stack{height:auto;gap:6px}
+body[data-modo="1v1"] .spell-icon,
+body[data-modo="1v1"] .rune-icon{width:40px;height:40px}
+body[data-modo="1v1"] .cooldown{font-size:15px}
+body[data-modo="1v1"] .champion-wrap,
+body[data-modo="1v1"] .champion-icon{width:76px;height:76px}
+body[data-modo="1v1"] .champion-level{min-width:24px;height:22px;font-size:14px}
+body[data-modo="1v1"] .respawn-timer{min-width:30px;height:20px;font-size:15px}
+body[data-modo="1v1"] .player-info{gap:4px}
+body[data-modo="1v1"] .resource-bars{max-width:none;gap:3px;padding-bottom:0}
+body[data-modo="1v1"] .bar{height:9px}
+body[data-modo="1v1"] .bar-xp{height:7px}
+
+/* Los siete huecos del inventario, en dos filas para que quepan grandes. */
+body[data-modo="1v1"] .items{grid-template-columns:repeat(4,30px);grid-auto-rows:30px;gap:2px}
+body[data-modo="1v1"] .item-slot{width:30px;height:30px}
+body[data-modo="1v1"] .item-count{font-size:11px}
+body[data-modo="1v1"] .vision-score{min-width:18px;font-size:11px}
+
+/* En el 1 vs 1 no van ni los contadores de monstruos ni sus modelos 3D. */
+body[data-modo="1v1"] .objective-ribbon,
+body[data-modo="1v1"] #voidgrub-alert,
+body[data-modo="1v1"] #baron-alert,
+body[data-modo="1v1"] #herald-alert,
+body[data-modo="1v1"] #dragon-alert{display:none!important}
+
+/* Presentación del inicio en el 1 vs 1: runas y fichas de los dos jugadores. */
+
+/* Las runas: hay una sola fila por lado, así que el recuadro se ensancha y los
+   iconos crecen para llenarlo en vez de quedar perdidos. */
+/* La tira del inicio (los dos nombres y el VS) ocupa de 0 a 196: los recuadros
+   de runas empiezan debajo, en 212, para no taparla. */
+body[data-modo="1v1"] .rune-intro{top:212px}
+body[data-modo="1v1"] .rune-side{width:520px}
+body[data-modo="1v1"] .rune-row{
+  grid-template-columns:150px 120px 1fr;
+  gap:18px;
+  flex:0 0 auto;
+}
+body[data-modo="1v1"] .rune-panel-red .rune-row{grid-template-columns:1fr 120px 150px}
+body[data-modo="1v1"] .rune-champ{width:150px;height:150px}
+body[data-modo="1v1"] .rune-champ .asset-fallback{font-size:44px}
+body[data-modo="1v1"] .rune-key{width:120px;height:120px}
+body[data-modo="1v1"] .rune-key .asset-fallback{font-size:40px}
+body[data-modo="1v1"] .rune-minors{grid-template-columns:repeat(3,62px);grid-auto-rows:62px;gap:8px}
+body[data-modo="1v1"] .rune-minor{width:62px;height:62px}
+body[data-modo="1v1"] .rune-list{padding:16px 16px 18px;gap:0}
+body[data-modo="1v1"] .rune-panel-title{flex:0 0 58px;font-size:33px}
+body[data-modo="1v1"] .rune-team-head{flex:0 0 96px;justify-content:center;gap:0}
+body[data-modo="1v1"] .rune-team-emblem{display:none}
+body[data-modo="1v1"] .rune-team-name{font-size:30px}
+body[data-modo="1v1"] .rune-panel-red .rune-team-name{text-align:center;flex:0 1 auto}
+
+/* La tira del inicio: en el 1 vs 1 no hay logo, así que se quitan el escudo de
+   cada lado y el hueco del logo del torneo. Quedan el nombre del jugador y el
+   VS, nada más. */
+body[data-modo="1v1"] .intro-emblem,
+body[data-modo="1v1"] .intro-tournament{display:none!important}
+
+/* Las fichas: una por lado, las dos a la vez durante todo el recorrido. Se
+   ensanchan lo mismo que la tabla del 1 vs 1 y quedan un poco más altas. */
+body[data-modo="1v1"] .deck-intro{width:1080px}
+body[data-modo="1v1"] .deck-side{height:300px}
+body[data-modo="1v1"] .deck-role{height:300px}
+body[data-modo="1v1"] .deck-role-label{font-size:19px;letter-spacing:.18em}
+
+/* Anuncio de victoria del 1 vs 1: en el centro de la pantalla, grande. */
+.victory{
+  position:absolute;z-index:34;left:50%;top:45%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.victory-card{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:22px 54px 26px;min-width:520px;
+  background:linear-gradient(180deg,oklch(0.20 0.022 285 / 0.97),oklch(0.13 0.018 285 / 0.97));
+  border:1px solid oklch(0.45 0.03 285 / 0.9);border-top:3px solid var(--accent);
+  clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px);
+  filter:drop-shadow(0 10px 22px oklch(0.08 0.02 285 / 0.75));
+  animation:victory-in 420ms cubic-bezier(.16,.84,.44,1.02) both;
+}
+.victory-kicker{
+  font:800 54px/1 var(--font-ui);letter-spacing:.14em;
+  color:var(--accent);text-shadow:0 0 18px rgb(var(--accent-rgb) / 35%);
+}
+.victory-body{display:flex;align-items:center;gap:22px}
+.victory-portrait{position:relative;width:96px;height:96px;flex:0 0 96px;border:2px solid var(--accent);background:var(--p-ink-700)}
+.victory-icon{width:100%;height:100%;object-fit:cover}
+.victory-letter{position:absolute;inset:0;display:grid;place-items:center;font:700 40px/1 var(--font-ui);color:var(--text-muted)}
+.victory-text{display:flex;flex-direction:column;gap:6px;min-width:0}
+.victory-name{font:700 40px/1 var(--font-ui);letter-spacing:.01em;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:clip}
+.victory-reason-wrap{display:flex;align-items:baseline;gap:9px}
+.victory-reason-label{color:var(--text-muted);font:600 13px/1 var(--font-ui);letter-spacing:.16em}
+.victory-reason{font:700 20px/1 var(--font-ui);letter-spacing:.12em;color:var(--text)}
+.victory.azul{border-color:var(--p-blue-300)}
+.victory.azul .victory-card{border-top-color:var(--p-blue-300);border-color:rgb(var(--team-blue-rgb) / 65%)}
+.victory.azul .victory-kicker{color:var(--p-blue-300);text-shadow:0 0 18px rgb(var(--p-blue-300-rgb) / 40%)}
+.victory.azul .victory-portrait{border-color:var(--p-blue-300)}
+.victory.rojo .victory-card{border-top-color:var(--p-red-300);border-color:rgb(var(--team-red-rgb) / 65%)}
+.victory.rojo .victory-kicker{color:var(--p-red-300);text-shadow:0 0 18px rgb(var(--p-red-300-rgb) / 40%)}
+.victory.rojo .victory-portrait{border-color:var(--p-red-300)}
+@keyframes victory-in{
+  from{opacity:0;transform:scale(.92) translateY(10px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+/* Solo existe en los modos cortos: 1 vs 1 y 2 vs 2. */
+body:not([data-modo="1v1"]):not([data-modo="2v2"]) .victory{display:none!important}
+
+/* ------------------------------------------------------------------
+   (r90) La barra de recurso cambia según lo que gaste el campeón.
+
+   El maná se queda con el azul de siempre y no se toca. Los demás llevan
+   su color: energía amarilla, furia naranja, flujo blanco, pozo sangriento
+   rojo oscuro, escudo gris, ferocidad naranja, calor rojo, coraje ámbar y
+   ráfaga carmesí roja. El que no gasta nada (Garen, Katarina, Riven, Dr.
+   Mundo, Viego, Zac, Bel'Veth) no dibuja barra: se quita, no se deja vacía.
+
+   El tipo lo pone render.js en data-recurso; el color vive aquí.
+   ------------------------------------------------------------------ */
+.fight-bar-mp[data-recurso] b{transition:width 220ms linear}
+.fight-bar.is-sin{display:none}
+.fight-bar-mp[data-recurso="energia"] b{background:linear-gradient(90deg,var(--accent),oklch(0.90 0.14 100))}
+.fight-bar-mp[data-recurso="furia"] b{background:linear-gradient(90deg,oklch(0.66 0.19 45),oklch(0.80 0.16 55))}
+.fight-bar-mp[data-recurso="flujo"] b{background:linear-gradient(90deg,oklch(0.84 0.03 230),oklch(0.95 0.02 220))}
+.fight-bar-mp[data-recurso="sangre"] b{background:linear-gradient(90deg,oklch(0.46 0.19 20),oklch(0.60 0.20 25))}
+.fight-bar-mp[data-recurso="escudo"] b{background:linear-gradient(90deg,oklch(0.74 0.01 260),oklch(0.88 0.01 260))}
+.fight-bar-mp[data-recurso="ferocidad"] b{background:linear-gradient(90deg,oklch(0.70 0.20 55),oklch(0.84 0.17 65))}
+.fight-bar-mp[data-recurso="calor"] b{background:linear-gradient(90deg,oklch(0.58 0.22 32),oklch(0.72 0.20 40))}
+.fight-bar-mp[data-recurso="coraje"] b{background:linear-gradient(90deg,oklch(0.64 0.13 65),oklch(0.78 0.12 75))}
+.fight-bar-mp[data-recurso="carmesi"] b{background:linear-gradient(90deg,oklch(0.50 0.21 15),oklch(0.64 0.21 20))}
+.bar-resource[data-recurso="energia"] > span{background:var(--accent)}
+.bar-resource[data-recurso="furia"] > span{background:oklch(0.66 0.19 45)}
+.bar-resource[data-recurso="flujo"] > span{background:oklch(0.84 0.03 230)}
+.bar-resource[data-recurso="sangre"] > span{background:oklch(0.46 0.19 20)}
+.bar-resource[data-recurso="escudo"] > span{background:oklch(0.74 0.01 260)}
+.bar-resource[data-recurso="ferocidad"] > span{background:oklch(0.70 0.20 55)}
+.bar-resource[data-recurso="calor"] > span{background:oklch(0.58 0.22 32)}
+.bar-resource[data-recurso="coraje"] > span{background:oklch(0.64 0.13 65)}
+.bar-resource[data-recurso="carmesi"] > span{background:oklch(0.50 0.21 15)}
+
+/* ------------------------------------------------------------------
+   (r91) 1 vs 1: fuera las runas y fuera los monstruos.
+
+   En el Abismo no hay vacularbas, ni heraldos, ni barones, así que la
+   cinta de contadores y los temporizadores de objetivo no dicen nada:
+   solo hacen bulto debajo y al lado de la barra.
+   ------------------------------------------------------------------ */
+body[data-modo="1v1"] #rune-intro{display:none!important}
+body[data-modo="1v1"] .objective-ribbon{display:none!important}
+body[data-modo="1v1"] .objectives{display:none!important}
+
+/* ------------------------------------------------------------------
+   (r91) La barra del 1 vs 1 con las letras grandes.
+
+   Antes sobraba sitio dentro de la barra y el nombre se quedaba en 21 px
+   con puntos suspensivos. Ahora la barra se ensancha lo justo para que el
+   nombre y el CS entren grandes y enteros.
+   ------------------------------------------------------------------ */
+body[data-modo="1v1"] .topbar{left:460px;width:1000px;grid-template-columns:1fr 176px 1fr}
+body[data-modo="1v1"] .team-identity strong{font-size:30px;letter-spacing:.005em}
+/* El hueco del CS se reserva fijo, con sitio para tres cifras: si creciera con
+   el número, a los 100 súbditos el nombre se quedaría sin espacio y se cortaría. */
+body[data-modo="1v1"] .top-cs{flex:0 0 104px;gap:6px;padding-inline:8px}
+body[data-modo="1v1"] .top-team-blue .top-cs{justify-content:flex-start}
+body[data-modo="1v1"] .top-team-red .top-cs{justify-content:flex-end}
+body[data-modo="1v1"] .top-cs strong{font-size:38px}
+body[data-modo="1v1"] .cs-tag{font-size:15px;letter-spacing:.05em}
+
+/* ------------------------------------------------------------------
+   (r92) La barra del 1 vs 1, simétrica.
+
+   Antes el nombre y el CS se pegaban al centro y el hueco que sobraba se
+   iba al borde de fuera, así que el conjunto no quedaba igual a los dos
+   lados: el nombre del lado rojo se veía más separado de su CS. Ahora el
+   bloque nombre + CS se centra en su mitad, con la misma separación en
+   los dos lados.
+   ------------------------------------------------------------------ */
+body[data-modo="1v1"] .top-team{justify-content:center;gap:10px}
+body[data-modo="1v1"] .team-identity{flex:0 1 auto;min-width:0}
+body[data-modo="1v1"] .top-cs{flex:0 0 auto;padding:0;gap:6px}
+
+/* ------------------------------------------------------------------
+   (r92) Fuera la banda de asesinatos del 1 vs 1.
+
+   Va pegada encima del minimapa y en un 1 contra 1 no aporta nada.
+   ------------------------------------------------------------------ */
+body[data-modo="1v1"] #kill-feed{display:none!important}
+
+/* ------------------------------------------------------------------
+   (r93) Los puntos de la serie vuelven al 1 vs 1.
+
+   En la r82 se quitaron porque solo había nombre y CS. En un BO3 o un BO5
+   hacen falta: un cuadro por victoria necesaria, relleno el que ya la tiene.
+   Van pegados a los dos extremos de la barra, para no mover el nombre ni el
+   CS, que siguen centrados en su mitad.
+   ------------------------------------------------------------------ */
+body[data-modo="1v1"] .top-team{position:relative}
+body[data-modo="1v1"] .top-team .series-score{
+  position:absolute;top:12px;bottom:22px;left:26px;
+  height:auto;margin:0;z-index:1
+}
+body[data-modo="1v1"] .top-team-red .series-score{left:auto;right:26px}
+body[data-modo="1v1"] .series-score .series-pip{min-height:8px}
+
+/* ==================================================================
+   R105 · MAPA GIGANTE
+   El mapa de la Grieta llega ya en perspectiva desde el archivo
+   (assets/map/grieta-3d.webp): el volumen y el canto vienen pintados, así que
+   aquí solo hay que encogerlo, colocarlo y mover los globos.
+   La barra de arriba (z 20) y la tabla (z 18) se quedan por encima.
+   ================================================================== */
+.mapa-gigante{
+  position:absolute;z-index:15;inset:0;
+  display:grid;place-items:center;
+  pointer-events:none;
+  /* Sin velo: el mapa va recortado con el fondo transparente, así que
+     detrás se ve lo que cada uno ponga (el juego, un color, una foto). */
+  background:none;
+  opacity:0;transition:opacity 480ms ease-out;
+}
+.mapa-gigante.is-open{opacity:1}
+
+.mapa-mundo{
+  position:relative;
+  width:1920px;height:1080px;
+  transform-origin:92% 94%;
+  /* cerrado: diminuto y encima del minimapa del juego (1786, 946 en el lienzo) */
+  transform:translate(60px,-42px) scale(.05);
+  transition:transform 1150ms cubic-bezier(.19,.9,.16,1);
+}
+.mapa-gigante.is-open .mapa-mundo{transform:translate(0,0) scale(1)}
+
+.mapa-mesa{position:absolute;inset:0}
+.mapa-fondo{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  filter:drop-shadow(0 26px 40px oklch(0.02 0 0 / 0.72));
+  transition:opacity 320ms ease-out;
+}
+/* Modo cámara: el juego nos deja leer su cámara, así que no hace falta el mapa
+   dibujado. Se apaga la imagen y las burbujas se quedan sobre el juego real. */
+/* Difuminado del alrededor: las rocas y el vacio que rodean el mapa se funden
+   para que todo se vea parejo. Dos capas:
+     - un velo oscuro con degradado (barato, hace casi todo el trabajo)
+     - un desenfoque suave encima (14px, no mas: con mas radio el navegador
+       sufre y puede ir a tirones)
+   La mascara deja libre el rectangulo del mapa y va cerrando hacia los bordes. */
+.mapa-vineta{
+  position:absolute;inset:0;pointer-events:none;
+  opacity:0;transition:opacity 520ms ease-out;
+  background:radial-gradient(circle at 50% 48%,
+    oklch(0.13 0.02 265 / 0) 24%,
+    oklch(0.11 0.02 265 / 0.5) 50%,
+    oklch(0.09 0.02 265 / 0.88) 76%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0, #000 5%, transparent 24%),
+    linear-gradient(to top, #000 0, #000 9%, transparent 32%),
+    linear-gradient(to right, #000 0, #000 10%, transparent 28%),
+    linear-gradient(to left, #000 0, #000 10%, transparent 28%);
+  mask-image:
+    linear-gradient(to bottom, #000 0, #000 5%, transparent 24%),
+    linear-gradient(to top, #000 0, #000 9%, transparent 32%),
+    linear-gradient(to right, #000 0, #000 10%, transparent 28%),
+    linear-gradient(to left, #000 0, #000 10%, transparent 28%);
+}
+/* El desenfoque va aparte y mas suave, para que no pese. */
+.mapa-vineta::after{
+  content:'';position:absolute;inset:0;
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  -webkit-mask-image:inherit;mask-image:inherit;
+}
+.mapa-gigante.modo-camara.is-open .mapa-vineta{opacity:1}
+
+.mapa-gigante.modo-camara .mapa-fondo{opacity:0}
+/* En modo camara el mapa no se encoje al cerrar: solo se desvanece. Asi no
+   se ve ese efecto raro de "el mapa desaparece" mientras la camara baja. */
+.mapa-gigante.modo-camara:not(.is-open) .mapa-mundo{transform:none}
+
+/* El recuadro oscuro del minimapa: cuando la camara esta arriba se tapa y en
+   su sitio va el logo del torneo, lo mas grande que quepa sin deformarlo.
+   Va dentro del propio marco para heredar su sitio y su tamano exactos. */
+.minimap-logo{
+  position:absolute;inset:0;z-index:1;
+  box-sizing:border-box;padding:5px;
+  display:grid;place-items:center;
+  background:oklch(0.11 0.012 285 / 0.99);
+  opacity:0;transition:opacity 340ms ease-out;
+  pointer-events:none;
+}
+.minimap-frame.con-logo .minimap-logo{opacity:1}
+.minimap-logo img{
+  width:100%;height:100%;display:block;
+  object-fit:contain;object-position:center;
+}
+
+/* ---- globos de los jugadores ---- */
+.mapa-globos{position:absolute;inset:0}
+
+/* La posición se interpola por RAF. No se animan también --sep/--dx/--dy/--tam:
+   esas cuatro transiciones heredadas obligaban a recalcular estilos y diseño en
+   cada fotograma y competían con el movimiento continuo de las burbujas. */
+.mapa-globo{
+  position:absolute;left:0;top:0;width:0;height:0;opacity:0;
+  /* translate3d se actualiza en cada requestAnimationFrame. La entrada usa
+     .mapa-contenido para no sobrescribir esta transformación de posición. */
+  transition:opacity 240ms ease-out;
+  will-change:transform;
+}
+.mapa-contenido{position:absolute;left:0;top:0;width:0;height:0}
+.mapa-gigante.is-open .mapa-globo{opacity:1}
+
+.mapa-globo .mapa-sombra{
+  position:absolute;left:0;top:0;
+  width:calc(var(--tam) * 1.35);height:calc(var(--tam) * 0.52);
+  margin-left:calc(var(--tam) * -0.675);margin-top:calc(var(--tam) * -0.26);
+  border-radius:50%;
+  background:radial-gradient(closest-side,oklch(0.02 0 0 / 0.60),oklch(0.02 0 0 / 0));
+}
+/* El pin: el aro arriba y una punta que baja hasta el suelo, de forma que se
+   vea exactamente en qué punto del mapa está el jugador. */
+.mapa-globo .mapa-pin{
+  position:absolute;left:0;bottom:var(--dy,0px);
+  width:var(--tam);height:calc(var(--tam) * 1.52 + var(--sep,0px));
+  transform:translateX(calc(-50% + var(--dx,0px)));
+}
+/* La flecha baja hasta el suelo: su punta es el punto exacto del mapa. */
+.mapa-globo .mapa-pin::after{
+  content:'';position:absolute;bottom:0;left:50%;
+  transform:translateX(-50%);
+  width:0;height:0;
+  border-left:calc(var(--tam) * 0.17) solid transparent;
+  border-right:calc(var(--tam) * 0.17) solid transparent;
+  border-top:calc(var(--tam) * 0.52 + var(--sep,0px)) solid var(--globo-color,#8fa0bb);
+  filter:drop-shadow(0 2px 2px oklch(0 0 0 / 0.45));
+}
+/* El aro va REDONDO y del tamaño justo: ni estirado ni ovalado. */
+.mapa-globo .mapa-aro{
+  position:absolute;left:0;top:0;
+  width:var(--tam);height:var(--tam);
+  border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;
+  border:calc(var(--tam) * 0.09) solid var(--globo-color,#8fa0bb);
+  background:oklch(0.09 0.02 285 / 0.96);
+  box-shadow:
+    0 0 0 2px oklch(0.05 0.02 285 / 0.66),
+    0 0 14px var(--globo-brillo,transparent),
+    0 6px 10px oklch(0 0 0 / 0.55);
+}
+.mapa-globo .mapa-aro img{width:100%;height:100%;display:block;object-fit:cover}
+.mapa-globo .mapa-aro span{font:800 18px/1 var(--font-ui);color:var(--globo-color,#c7d2e5)}
+.mapa-globo.blue{--globo-color:var(--team-blue);--globo-brillo:rgb(var(--team-blue-rgb) / 60%)}
+.mapa-globo.red{--globo-color:var(--team-red);--globo-brillo:rgb(var(--team-red-rgb) / 60%)}
+.mapa-globo.is-dead{opacity:.3;filter:grayscale(1)}
+
+/* Entrada escalonada de los globos cuando el mapa ya está grande. */
+.mapa-gigante.is-open .mapa-globo.subiendo .mapa-contenido{
+  animation:mapaSube 420ms cubic-bezier(.2,1.35,.4,1) backwards;
+}
+@keyframes mapaSube{
+  from{opacity:0;transform:translateY(26px) scale(.5)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .mapa-mundo{transition-duration:200ms}
+  .mapa-gigante.is-open .mapa-globo.subiendo .mapa-contenido{animation:none}
+}
+
+/* Con el mapa grande abierto, el minimapa pequeño no tiene sentido: se tapa
+   (también el del juego, que va debajo del HUD) y se apagan las tiras. */
+.mapa-gigante.is-open ~ .minimap-frame{
+  background:var(--frame-void);
+  transition:background 260ms ease-out;
+}
+.mapa-gigante.is-open ~ .minimap-frame::before{opacity:0;transition:opacity 260ms ease-out}
+
+/* Marcas de comprobación (tecla P). */
+.mapa-marca{
+  position:absolute;transform:translate(-50%,-50%);
+  padding:3px 7px;border-radius:4px;
+  background:oklch(0.16 0.02 260 / 0.92);
+  border:2px solid #ffd400;color:#ffd400;
+  font:800 13px/1 var(--font-ui);letter-spacing:.04em;
+  white-space:nowrap;pointer-events:none;z-index:5;
+}
+
+/* ==================================================================
+   CAMARAS CON EL MAPA ABIERTO
+   Normalmente las camaras van abajo, al lado de la tabla. Mientras el
+   mapa grande esta abierto se suben arriba en los laterales, con el
+   mismo formato que tenian los paneles de runas.
+   Si no hay camaras puestas, #camaras esta oculto y no se ve nada.
+   ================================================================== */
+body.mapa-abierto .camara{
+  bottom:auto;top:104px;width:282px;height:auto;
+  background:linear-gradient(180deg,oklch(0.17 0.022 285 / 0.95),oklch(0.11 0.015 285 / 0.97));
+  border:1px solid var(--line);
+  filter:drop-shadow(0 4px 10px oklch(0.10 0.02 285 / 0.45));
+}
+body.mapa-abierto .camara-izq{
+  left:24px;border-left:3px solid var(--team-blue);
+  clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px));
+}
+body.mapa-abierto .camara-der{
+  left:1614px;border-right:3px solid var(--team-red);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+}
+body.mapa-abierto .camara-video{width:280px;height:280px}
+
+/* Mientras el mapa grande esta abierto no se enseñan las runas del inicio ni
+   la presentacion de jugadores: se comen los laterales. */
+body.mapa-abierto #rune-intro,
+body.mapa-abierto #deck-intro{
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+/* El mapa grande sustituye temporalmente al HUD de emisión, no solo al HUD
+   nativo. Al cerrarlo se restauran estas mismas capas con su estado anterior. */
+body.mapa-abierto .topbar,
+body.mapa-abierto .objective-ribbon,
+body.mapa-abierto .native-topbar-mask,
+body.mapa-abierto .objectives,
+body.mapa-abierto .scoreboard{
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+/* ==================================================================
+   (r188) 2 VS 2
+   La partida no se gana tirando el nexo, así que la barra de arriba
+   gana la segunda fila con las tres reglas, igual que el 1 vs 1, y la
+   tabla pasa a dos pisos grandes: dos columnas (una por equipo) por
+   dos filas (una por jugador) = cuatro recuadros.
+   Todo cuelga de body[data-modo="2v2"]: el 5 vs 5 no cambia ni un
+   píxel y el 1 vs 1 sigue con sus reglas de arriba.
+   ================================================================== */
+
+body[data-modo="2v2"] .win-rules{display:flex}
+
+/* La barra de arriba: la fila de siempre (94) más la franja de reglas (38).
+   Se ensancha como la del 1 vs 1: con 926 px el nombre del equipo salía
+   cortado ("K…"). Centrada y alineada con la tabla. */
+body[data-modo="2v2"] .topbar{
+  left:460px;
+  width:1000px;
+  height:132px;
+  grid-template-rows:94px 38px;
+  /* El centro se queda con los kills a sus lados. Se le dan 270 px (los 238 de
+     siempre + 32 de aire) para que el número de kills no toque ni el reloj ni
+     las torres del equipo. */
+  grid-template-columns:1fr 280px 1fr;
+  align-content:start;
+}
+/* Aire entre apartados. Con el gap de 4 px que trae la barra, el nombre, el CS,
+   las torres y los kills se tocaban y las torres quedaban pegadas al marcador
+   central. */
+body[data-modo="2v2"] .top-team{gap:16px}
+body[data-modo="2v2"] .top-stat{padding-inline:2px}
+/* Aire entre la columna del equipo y el marcador central: sin esto las torres
+   del lado rojo quedaban pegadas al número de kills. */
+body[data-modo="2v2"] .top-team-blue{padding-right:18px}
+body[data-modo="2v2"] .top-team-red{padding-left:18px}
+/* Y dentro del centro, aire entre el número de kills y el reloj. */
+body[data-modo="2v2"] .game-center{grid-template-columns:54px 1fr 54px;padding:0 14px;column-gap:14px}
+
+/* El nombre del equipo se queda con todo el hueco que sobre: si no, con el CS y
+   la torre al lado se queda en "K…". */
+body[data-modo="2v2"] .team-identity{flex:1 1 auto;min-width:0}
+body[data-modo="2v2"] .team-identity strong{font-size:17px;letter-spacing:.01em}
+/* Sin oro ni emblema en la barra: el oro ya se ve en la tabla y el emblema
+   robaba el sitio que necesita el nombre. Los kills y las torres SÍ se quedan:
+   son dos de las tres formas de ganar. */
+body[data-modo="2v2"] .top-gold-wrap,
+body[data-modo="2v2"] .team-emblem{display:none!important}
+/* El CS sube a la barra: en la tabla del 2 vs 2 cada fila es un jugador. */
+body[data-modo="2v2"] .top-cs{display:flex;flex:0 0 84px;gap:5px}
+body[data-modo="2v2"] .top-cs strong{font-size:20px}
+
+/* La tabla: dos pisos de 104. */
+body[data-modo="2v2"] .scoreboard{
+  left:420px;
+  width:1080px;
+  height:212px;
+}
+body[data-modo="2v2"] .teams-grid{height:210px}
+body[data-modo="2v2"] .player-row,
+body[data-modo="2v2"] .matchup-row{height:104px}
+
+body[data-modo="2v2"] .player-row{
+  grid-template-columns:34px 34px 62px minmax(90px,1fr) 86px 152px;
+  grid-template-areas:'spells runes champion info stats items';
+  gap:3px;
+}
+body[data-modo="2v2"] .team-blue .player-row{
+  grid-template-columns:152px 86px minmax(90px,1fr) 62px 34px 34px;
+  grid-template-areas:'items stats info champion runes spells';
+}
+/* Aquí no hay líneas, así que no hay misiones de línea que enseñar. */
+body[data-modo="2v2"] .player-quest{display:none!important}
+body[data-modo="2v2"] .vision-score{display:none}
+
+/* Iconos y barras, a medio camino entre el 5 vs 5 y el 1 vs 1. */
+body[data-modo="2v2"] .spell-icon,
+body[data-modo="2v2"] .rune-icon{width:34px;height:34px}
+body[data-modo="2v2"] .cooldown{font-size:13px}
+body[data-modo="2v2"] .champion-wrap,
+body[data-modo="2v2"] .champion-icon{width:62px;height:62px}
+body[data-modo="2v2"] .champion-level{min-width:22px;height:20px;font-size:13px}
+body[data-modo="2v2"] .respawn-timer{min-width:28px;height:19px;font-size:14px}
+body[data-modo="2v2"] .player-name{font-size:13px}
+body[data-modo="2v2"] .player-info{gap:3px}
+body[data-modo="2v2"] .resource-bars{max-width:none;gap:2px;padding-bottom:0}
+body[data-modo="2v2"] .bar{height:8px}
+body[data-modo="2v2"] .bar-xp{height:6px}
+body[data-modo="2v2"] .items{grid-template-columns:repeat(4,26px);grid-auto-rows:26px;gap:2px}
+body[data-modo="2v2"] .item-slot{width:26px;height:26px}
+body[data-modo="2v2"] .item-count{font-size:10px}
+
+/* Ni contadores de monstruos ni sus modelos 3D: en el Abismo no hay. */
+body[data-modo="2v2"] .objective-ribbon,
+body[data-modo="2v2"] #voidgrub-alert,
+body[data-modo="2v2"] #baron-alert,
+body[data-modo="2v2"] #herald-alert,
+body[data-modo="2v2"] #dragon-alert{display:none!important}
+
+/* ------------------------------------------------------------------
+   Cobertura 5v5 del HUD nativo
+   La barra nativa llega hasta los biseles: este respaldo queda detrás del
+   diseño propio para que ningún píxel del marcador original asome por ellos.
+   Las dimensiones mayores aprovechan el aire que antes quedaba entre el oro
+   y el centro. Solo se aplica al 5v5; 1v1 y 2v2 conservan su composición.
+   ------------------------------------------------------------------ */
+body[data-modo="5v5"] .native-topbar-mask{
+  position:absolute;z-index:19;left:370px;top:0;width:1180px;height:110px;
+  pointer-events:none;background:var(--panel-bg);
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,12px 100%);
+}
+body[data-modo="5v5"] .topbar{
+  left:340px;width:1240px;height:108px;grid-template-columns:1fr 320px 1fr;
+  clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,18px 100%);
+}
+body[data-modo="5v5"] .top-team{gap:8px;padding-inline:14px}
+body[data-modo="5v5"] .team-emblem{width:56px;height:56px;flex-basis:56px}
+body[data-modo="5v5"] .team-emblem span{font-size:31px}
+body[data-modo="5v5"] .team-logo{width:44px;height:44px}
+body[data-modo="5v5"] .team-identity{flex-basis:72px;min-width:72px}
+body[data-modo="5v5"] .team-identity strong{font-size:31px}
+body[data-modo="5v5"] .top-stat{flex-basis:82px;height:50px;gap:7px}
+body[data-modo="5v5"] .top-stat strong{font-size:31px}
+body[data-modo="5v5"] .tower-icon{width:35px;height:40px}
+body[data-modo="5v5"] .top-gold-wrap{flex-basis:150px;gap:3px}
+body[data-modo="5v5"] .top-gold{height:35px;gap:8px}
+body[data-modo="5v5"] .top-gold strong{font-size:32px}
+body[data-modo="5v5"] .gold-icon{width:25px;height:25px}
+body[data-modo="5v5"] .team-gold-lead{font-size:10px}
+body[data-modo="5v5"] .game-center{grid-template-columns:72px 1fr 72px;padding-inline:8px}
+body[data-modo="5v5"] .center-kills{font-size:50px}
+body[data-modo="5v5"] .series-format{font-size:19px;margin-bottom:3px}
+body[data-modo="5v5"] .live-caption{font-size:14px}
+body[data-modo="5v5"] #game-time{font-size:28px;margin-top:3px}
+body[data-modo="5v5"] .game-patch{font-size:10px;margin-top:4px}
+body[data-modo="5v5"] .objective-ribbon{
+  left:358px;top:108px;width:1204px;height:32px;grid-template-columns:1fr 320px 1fr;
+}
+body[data-modo="5v5"] .team-objective-tray{gap:14px;padding:2px 18px 0}
+body[data-modo="5v5"] .dragon-history img,
+body[data-modo="5v5"] .objective-counter img{width:27px;height:27px}
+body[data-modo="5v5"] .objective-counter strong{font-size:14px}
+body[data-modo="5v5"] .buff-bar{height:23px}
+body[data-modo="5v5"] .buff-icon{width:16px;height:16px}
+body[data-modo="5v5"] .buff-time{font-size:13px}
+
+/* La tabla 5v5 queda en 874×262, x=523..1397. Los 216 px inmediatamente
+   anteriores y posteriores pertenecen a las dos cámaras, sin solapamientos. */
+
+/* Sin misiones publicadas no se reserva una columna invisible entre nombre
+   y KDA. La separación pasa a ser el mismo gap de 2 px que junto a items.
+   Si hay una misión visible se conserva la distribución anterior completa. */
+body[data-modo="5v5"] .scoreboard:not(:has(.player-quest:not([hidden]))){left:545px;width:830px}
+body[data-modo="5v5"] .scoreboard:not(:has(.player-quest:not([hidden]))) .player-row{
+  grid-template-columns:24px 24px 40px minmax(60px,1fr) 52px 174px;
+  grid-template-areas:'spells runes champion info stats items';
+}
+body[data-modo="5v5"] .scoreboard:not(:has(.player-quest:not([hidden]))) .team-blue .player-row{
+  grid-template-columns:174px 52px minmax(60px,1fr) 40px 24px 24px;
+  grid-template-areas:'items stats info champion runes spells';
+}
+body[data-modo="5v5"]:not(:has(.scoreboard .player-quest:not([hidden]))) .camara{width:238px}
+body[data-modo="5v5"]:not(:has(.scoreboard .player-quest:not([hidden]))) .camara-der{left:1375px}
+body[data-modo="5v5"]:not(:has(.scoreboard .player-quest:not([hidden]))) .camara-video{width:236px}
+
+/* TeamFights: mismo contador de hechizos que la tabla, sin cambiar geometría. */
+.fight-spell.on-cooldown:not(.native-cooldown) img{filter:grayscale(1) brightness(.4)}
+.fight-cooldown{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#fff;font:700 12px/1 var(--font-number);text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none}
+.fight-cooldown.unknown::after{content:'?'}
+
+/* Abismo 2v2: tampoco deben aparecer los temporizadores de las esquinas. */
+body[data-modo="2v2"] .objectives{display:none!important}
+
+/* Presentación de Abismo: solo nombres arriba; sin escudos ni logo central. */
+body[data-modo="2v2"] .intro-emblem,
+body[data-modo="2v2"] .intro-center,
+body[data-modo="1v1"] .intro-emblem,
+body[data-modo="1v1"] .intro-center,
+body[data-modo="2v2"] .rune-intro,
+body[data-modo="1v1"] .rune-intro{display:none!important}
+
+/* Abismo: posiciones superiores simétricas, solo nombres, sobre transparencia. */
+body[data-modo="2v2"] .intro-banner,
+body[data-modo="1v1"] .intro-banner{
+  background:linear-gradient(180deg,rgba(6,11,20,.48),rgba(6,11,20,.30));
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+body[data-modo="2v2"] .intro-side-blue,
+body[data-modo="1v1"] .intro-side-blue{grid-column:1;grid-row:1}
+body[data-modo="2v2"] .intro-side-red,
+body[data-modo="1v1"] .intro-side-red{grid-column:3;grid-row:1}
+body[data-modo="2v2"] .intro-name,
+body[data-modo="1v1"] .intro-name{width:100%;max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:30px;line-height:1.15}
+
+/* Abismo: se oculta el logo central, no el VS. */
+body[data-modo="2v2"] .intro-center,
+body[data-modo="1v1"] .intro-center{display:flex!important;grid-column:2;grid-row:1;align-items:center;justify-content:center}
+body[data-modo="2v2"] .intro-tournament:not([hidden]),
+body[data-modo="1v1"] .intro-tournament:not([hidden]){display:block!important}
+
+/* Abismo: solo se ocultan escudos de EQUIPOS. Torneo y VS permanecen. */
+
+
+/* 2v2: dos únicas condiciones; 100 CS ya no decide el mapa. */
+body[data-modo="2v2"] .win-rule[data-regla="cs"]{display:none!important}
+body[data-modo="2v2"] .win-rules{grid-template-columns:1fr 1fr}
+
+/* 2v2 sin nombre de equipo: los dos nombres completos, no siglas. */
+body[data-modo="2v2"] .team-identity strong.duo-player-names{
+  font-size:13px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;
+  text-overflow:clip;letter-spacing:0;
+}
+
+/* 2v2: cobertura opaca del marcador nativo y lectura en transmisión.
+   Se amplía la propia barra, sin añadir una máscara ni cambiar la tabla. */
+body[data-modo="2v2"] .topbar{
+  left:280px;width:1360px;height:140px;
+  grid-template-columns:1fr 280px 1fr;grid-template-rows:102px 38px;
+  background:var(--panel-bg);
+}
+body[data-modo="2v2"] .top-team{gap:12px}
+body[data-modo="2v2"] .team-identity strong{font-size:28px}
+body[data-modo="2v2"] .team-identity strong.duo-player-names{
+  font-size:26px;line-height:1.12;white-space:normal;overflow-wrap:anywhere;
+}
+body[data-modo="2v2"] .top-cs{flex:0 0 96px;gap:8px}
+body[data-modo="2v2"] .cs-tag{font-size:21px;letter-spacing:.02em;color:var(--text)}
+body[data-modo="2v2"] .top-cs strong{font-size:28px}
+
+/* 2v2: CS fuera de la barra; prioridad visual a la torre. */
+body[data-modo="2v2"] .top-cs{display:none!important}
+body[data-modo="2v2"] .top-stat:not(.top-cs){flex:0 0 88px;gap:9px}
+body[data-modo="2v2"] .tower-icon{width:46px;height:52px}
+
+/* 2v2: tabla centrada compacta; cubre también el borde superior nativo. */
+body[data-modo="2v2"] .scoreboard{left:588px;width:744px;height:238px}
+body[data-modo="2v2"] .teams-grid{height:236px;grid-template-columns:1fr 42px 1fr}
+body[data-modo="2v2"] .player-row,
+body[data-modo="2v2"] .matchup-row{height:118px}
+body[data-modo="2v2"] .player-row{
+  grid-template-columns:26px 24px 46px minmax(80px,1fr) 48px 94px;gap:2px;
+}
+body[data-modo="2v2"] .team-blue .player-row{
+  grid-template-columns:94px 48px minmax(80px,1fr) 46px 24px 26px;
+}
+body[data-modo="2v2"] .player-row.no-runes{
+  grid-template-columns:26px 0px 46px minmax(80px,1fr) 48px 94px;
+}
+body[data-modo="2v2"] .team-blue .player-row.no-runes{
+  grid-template-columns:94px 48px minmax(80px,1fr) 46px 0px 26px;
+}
+body[data-modo="2v2"] .spell-icon{width:26px;height:26px}
+body[data-modo="2v2"] .rune-icon{width:24px;height:24px}
+body[data-modo="2v2"] .player-row.no-runes .rune-icon{display:none}
+body[data-modo="2v2"] .champion-wrap,
+body[data-modo="2v2"] .champion-icon{width:46px;height:46px}
+body[data-modo="2v2"] .items{grid-template-columns:repeat(4,22px);grid-auto-rows:22px;gap:2px}
+body[data-modo="2v2"] .item-slot{width:22px;height:22px}
+body[data-modo="2v2"] .lane-difference strong{font-size:9px}
+
+/* 2v2: el hueco variable pertenece a CS/KDA, no al nombre corto.
+   Así el bloque de estadísticas queda centrado entre ítems y nombre. */
+body[data-modo="2v2"] .player-row{
+  grid-template-columns:26px 24px 46px minmax(0,max-content) minmax(48px,1fr) 94px;
+}
+body[data-modo="2v2"] .team-blue .player-row{
+  grid-template-columns:94px minmax(48px,1fr) minmax(0,max-content) 46px 24px 26px;
+}
+body[data-modo="2v2"] .player-row.no-runes{
+  grid-template-columns:26px 0px 46px minmax(0,max-content) minmax(48px,1fr) 94px;
+}
+body[data-modo="2v2"] .team-blue .player-row.no-runes{
+  grid-template-columns:94px minmax(48px,1fr) minmax(0,max-content) 46px 0px 26px;
+}
+body[data-modo="2v2"] .player-info{max-width:132px}

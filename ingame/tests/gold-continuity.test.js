@@ -1,0 +1,30 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { LiveStateBuilder } = require('../live/state');
+const { allGameData } = require('./helpers');
+test('oro: tolera un lado ilegible sin renovar la lectura retenida y caduca', () => {
+  const b = new LiveStateBuilder();
+  const build = (t, blue, red) => b.build({allGameData:allGameData(t),vision:{topbar:{blue:{gold:blue},red:{gold:red}}}});
+  let s=build(500,'13.7k','12.1k');
+  assert.equal(s.teams[0].displayGold,13700);
+  s=build(501,null,'12.2k');
+  assert.equal(s.teams[0].displayGold,13700);
+  assert.equal(s.teams[0].displayGoldGameTime,500);
+  assert.equal(s.teams[0].displayGoldStale,true);
+  assert.equal(s.teams[1].displayGold,12200);
+  s=build(506,null,null);
+  assert.equal(s.teams[0].displayGold,null);
+  s=build(507,'14.0k','12.5k');
+  assert.equal(s.teams[0].displayGold,14000);
+  assert.equal(s.teams[0].displayGoldStale,false);
+  s=build(300,null,null);
+  assert.equal(s.teams[0].displayGold,null);
+});
+test('oro: rechaza una caída imposible sin prolongar indefinidamente el dato',()=>{
+  const b=new LiveStateBuilder();
+  const build=(t,gold)=>b.build({allGameData:allGameData(t),vision:{topbar:{blue:{gold}}}});
+  build(500,'22.7k');
+  assert.equal(build(501,'2.7k').teams[0].displayGold,22700);
+  assert.equal(build(506,'2.7k').teams[0].displayGold,null);
+});
